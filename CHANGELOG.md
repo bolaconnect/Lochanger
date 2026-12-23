@@ -1,3 +1,7 @@
+## 0.5.2
+
+- Reconnect button that runs your shortcut to turn cellular data off and on, with an optional automatic mode
+
 ## 0.5.1
 
 - Lochanger tells you when a new version is available

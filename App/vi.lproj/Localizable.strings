@@ -189,3 +189,14 @@
 "none" = "không có";
 "Update available" = "Có bản mới";
 "Version %@ is available. Tap to download" = "Đã có bản %@. Bấm để tải";
+"Running the reconnect shortcut" = "Đang chạy phím tắt nối lại";
+"The shortcut did not run" = "Phím tắt chưa chạy được";
+"Open Shortcuts" = "Mở Phím tắt";
+"Create a shortcut named %@ that turns cellular data off, waits 3 seconds and turns it on again." = "Tạo phím tắt tên %@: tắt dữ liệu di động, đợi 3 giây rồi bật lại.";
+"Reconnect" = "Nối lại";
+"Reconnect automatically" = "Tự nối lại";
+"Test the shortcut" = "Chạy thử phím tắt";
+"Reconnect shortcut" = "Phím tắt nối lại";
+"In the Shortcuts app, create a shortcut with this exact name:" = "Trong app Phím tắt, tạo phím tắt có đúng tên này:";
+"Add: Set Cellular Data off, Wait 3 seconds, Set Cellular Data on. Use Airplane Mode instead if that works better for you." = "Thêm: Tắt Dữ liệu di động, Đợi 3 giây, Bật Dữ liệu di động. Nếu chế độ máy bay hiệu quả hơn thì dùng nó thay thế.";
+"Automatic runs switch to Shortcuts and back, only while Lochanger is on screen." = "Khi tự chạy, máy sẽ nhảy sang Phím tắt rồi quay lại, và chỉ chạy lúc Lochanger đang mở trên màn hình.";

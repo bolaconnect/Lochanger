@@ -6,6 +6,7 @@ struct SetupView: View {
     @ObservedObject var pairer: Pairer
     @ObservedObject private var updates = Updates.shared
     @AppStorage("ownVPN") private var ownVPN = true
+    @AppStorage("autoReconnect") private var autoReconnect = false
     @State private var importing = false
     @State private var importError: String?
     @Environment(\.dismiss) private var dismiss
@@ -46,6 +47,22 @@ struct SetupView: View {
                     }
                 } footer: {
                     if engine.blocked { Text(L("Turn Airplane Mode on for a few seconds, then off. Lochanger reconnects by itself.")) }
+                }
+                Section {
+                    Toggle(L("Reconnect automatically"), isOn: $autoReconnect)
+                    Button(L("Test the shortcut")) {
+                        dismiss()
+                        Reconnect.shared.run()
+                    }
+                } header: {
+                    Text(L("Reconnect shortcut"))
+                } footer: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(L("In the Shortcuts app, create a shortcut with this exact name:"))
+                        Text(Reconnect.shortcut).font(.footnote.weight(.semibold)).textSelection(.enabled)
+                        Text(L("Add: Set Cellular Data off, Wait 3 seconds, Set Cellular Data on. Use Airplane Mode instead if that works better for you."))
+                        Text(L("Automatic runs switch to Shortcuts and back, only while Lochanger is on screen."))
+                    }
                 }
                 Section {
                     Toggle(L("Use Lochanger's built-in VPN"), isOn: $ownVPN)

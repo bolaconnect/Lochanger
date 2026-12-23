@@ -189,3 +189,14 @@
 "none" = "none";
 "Update available" = "Update available";
 "Version %@ is available. Tap to download" = "Version %@ is available. Tap to download";
+"Running the reconnect shortcut" = "Running the reconnect shortcut";
+"The shortcut did not run" = "The shortcut did not run";
+"Open Shortcuts" = "Open Shortcuts";
+"Create a shortcut named %@ that turns cellular data off, waits 3 seconds and turns it on again." = "Create a shortcut named %@ that turns cellular data off, waits 3 seconds and turns it on again.";
+"Reconnect" = "Reconnect";
+"Reconnect automatically" = "Reconnect automatically";
+"Test the shortcut" = "Test the shortcut";
+"Reconnect shortcut" = "Reconnect shortcut";
+"In the Shortcuts app, create a shortcut with this exact name:" = "In the Shortcuts app, create a shortcut with this exact name:";
+"Add: Set Cellular Data off, Wait 3 seconds, Set Cellular Data on. Use Airplane Mode instead if that works better for you." = "Add: Set Cellular Data off, Wait 3 seconds, Set Cellular Data on. Use Airplane Mode instead if that works better for you.";
+"Automatic runs switch to Shortcuts and back, only while Lochanger is on screen." = "Automatic runs switch to Shortcuts and back, only while Lochanger is on screen.";

@@ -1,6 +1,7 @@
 import CoreLocation
 import MapKit
 import SwiftUI
+import UIKit
 
 enum Panel: String, Identifiable {
     case setup, search, routeStart, timer, data
@@ -36,6 +37,8 @@ struct MapScreen: View {
     @ObservedObject private var mover = Mover.shared
     @ObservedObject private var automation = Automation.shared
     @ObservedObject private var updates = Updates.shared
+    @ObservedObject private var reconnect = Reconnect.shared
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var plan = RoutePlan()
     @AppStorage("travel") private var travel = Travel.motorbike
     @AppStorage("mapLook") private var look = MapLook.standard
@@ -72,6 +75,21 @@ struct MapScreen: View {
                 } else {
                     engine.connect()
                 }
+            }
+            .onOpenURL { reconnect.returned($0) }
+            .onChange(of: engine.blocked) { _, blocked in
+                if blocked { reconnect.runIfAllowed() }
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active, engine.blocked { reconnect.runIfAllowed() }
+            }
+            .alert(L("The shortcut did not run"), isPresented: $reconnect.failed) {
+                Button(L("Open Shortcuts")) {
+                    if let url = URL(string: "shortcuts://") { UIApplication.shared.open(url) }
+                }
+                Button(L("Close"), role: .cancel) {}
+            } message: {
+                Text(L("Create a shortcut named \(Reconnect.shortcut) that turns cellular data off, waits 3 seconds and turns it on again."))
             }
             .onChange(of: mover.ticks) { _, _ in follow() }
             .onChange(of: plan.path?.length) { _, length in
@@ -275,10 +293,16 @@ struct MapScreen: View {
                     .font(.footnote).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
+            Button { reconnect.run() } label: {
+                Text(L("Reconnect")).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                    .padding(.horizontal, 14).frame(minHeight: 44)
+                    .background(Theme.action, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
         }
         .padding(14)
         .glass(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private var browse: some View {
