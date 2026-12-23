@@ -4,7 +4,7 @@ import SwiftUI
 import UIKit
 
 enum Panel: String, Identifiable {
-    case setup, search, routeStart, settings
+    case welcome, setup, search, routeStart, settings
     var id: String { rawValue }
 }
 
@@ -64,12 +64,13 @@ struct MapScreen: View {
             }
             .onAppear {
                 Appearance.saved.apply()
-                verifier.start()
                 updates.check()
+                // The setup asks for permissions itself, one step at a time.
                 guard pairer.paired else {
-                    panel = .setup
+                    panel = .welcome
                     return
                 }
+                verifier.start()
                 // If iOS killed the app while simulating, restore the last place.
                 if !engine.simulating, let place = SavedSession.place {
                     engine.simulate(place)
@@ -98,6 +99,8 @@ struct MapScreen: View {
 
     @ViewBuilder private func sheet(_ panel: Panel) -> some View {
         switch panel {
+        case .welcome:
+            WelcomeView { self.panel = nil }
         case .setup: SetupView(engine: engine, pairer: pairer)
         case .search:
             SearchSheet(store: store) { place in
@@ -181,7 +184,7 @@ struct MapScreen: View {
 
     private var top: some View {
         HStack(alignment: .top) {
-            Button { panel = .setup } label: {
+            Button { panel = pairer.paired ? .setup : .welcome } label: {
                 HStack(spacing: 8) {
                     Image(systemName: statusIcon).font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(statusColor)

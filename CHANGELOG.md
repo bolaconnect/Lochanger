@@ -1,3 +1,7 @@
+## 0.7.0
+
+- New step-by-step setup that notices what is already done and shows one action at a time
+
 ## 0.6.4
 
 - iOS 17.4 to 26.3: Lochanger now downloads and mounts the older disk image by itself

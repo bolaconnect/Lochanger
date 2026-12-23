@@ -9,6 +9,8 @@ final class Verifier: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published private(set) var reported: CLLocationCoordinate2D?
     @Published private(set) var isFake = false
     @Published private(set) var real: CLLocationCoordinate2D?
+    /// True once the user has allowed or refused location access.
+    @Published private(set) var answered = CLLocationManager().authorizationStatus != .notDetermined
     private let manager = CLLocationManager()
 
     func start() {
@@ -24,6 +26,11 @@ final class Verifier: NSObject, ObservableObject, CLLocationManagerDelegate {
         if fake != isFake { isFake = fake }
         if moved(from: reported, to: last) { reported = last.coordinate }
         if !fake, moved(from: real, to: last) { real = last.coordinate }
+    }
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        let now = manager.authorizationStatus != .notDetermined
+        if now != answered { answered = now }
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}

@@ -66,10 +66,9 @@ Các bản này không tự ghép đôi trên máy được, nên cần máy tí
 Bạn cần bật **Chế độ nhà phát triển**, và công cụ ký như ESign với chứng chỉ có quyền **Network Extension**.
 
 1. **Ký và cài.** Tải `Lochanger.ipa`, giữ extension `TunnelProv`, rồi ký và cài.
-2. **Cho phép truy cập.** Bật Wi-Fi, mở Lochanger, cho phép Mạng cục bộ và Vị trí.
-3. **Ghép đôi một lần.** Trên iOS 27, bấm **Ghép đôi trên máy này**. Sau đó mở Cài đặt > Quyền riêng tư & Bảo mật > Chế độ nhà phát triển để ghép với Lochanger. Bản cũ hơn thì [nhập pairing file](#ghép-đôi-trên-bản-dưới-ios-27).
-4. **Cho phép VPN.** Quay lại app và chấp nhận cấu hình VPN.
-5. **Dùng thôi.** Khi trạng thái là **Sẵn sàng**, chọn một nơi rồi bấm **Đặt ở đây**.
+2. **Làm theo màn hình thiết lập.** Bật Wi-Fi rồi mở Lochanger. App dẫn bạn qua từng bước: cấp quyền, ghép đôi, VPN và kết nối, và tự nhận ra bước nào đã xong.
+3. **Ghép đôi khi được hỏi.** Trên iOS 27, mở Cài đặt > Quyền riêng tư & Bảo mật > Chế độ nhà phát triển để ghép với Lochanger. Bản cũ hơn thì [nhập pairing file](#ghép-đôi-trên-bản-dưới-ios-27).
+4. **Dùng thôi.** Khi trạng thái là **Sẵn sàng**, chọn một nơi rồi bấm **Đặt ở đây**.
 
 <details>
 <summary><b>Đổi bundle ID, hoặc chứng chỉ không có quyền Network Extension?</b></summary>

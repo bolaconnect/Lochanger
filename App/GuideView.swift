@@ -24,27 +24,15 @@ enum SystemLink {
 
 struct GuideView: View {
     @ObservedObject private var pairer = Pairer.shared
-    @State private var setupOpen = !Files.hasPairing
+    @Environment(\.dismiss) private var dismiss
     @State private var blockedOpen = false
 
     var body: some View {
         List {
             Section {
-                DisclosureGroup(isExpanded: $setupOpen) {
-                    step(1, L("Turn on Wi-Fi, then allow Local Network and Location for Lochanger."))
-                    link(L("Open Lochanger's permissions"), "hand.raised.fill", SystemLink.app)
-                    if Pairer.onDevice {
-                        step(2, L("In Lochanger, open Settings > Connection and tap Pair on this iPhone."))
-                        step(3, L("In iPhone Settings, go to Privacy & Security > Developer Mode and pair with Lochanger."))
-                        link(L("Open the Settings app"), "gear", SystemLink.settings)
-                        text(L("If Settings opens on another page, go back to the main list and search for Developer Mode."))
-                    } else {
-                        step(2, L("Turn on Developer Mode in iPhone Settings > Privacy & Security, then connect the iPhone to a computer."))
-                        step(3, L("Make an RPPairing file with iLoader, send it to this iPhone, then import it in Settings > Connection."))
-                        link(L("Get iLoader for your computer"), "desktopcomputer") { UIApplication.shared.open(Pairer.computerTool) }
-                    }
-                    step(4, L("Come back and allow the VPN. When the status shows Ready, you can set a location."))
-                } label: { title(L("First setup"), "checklist") }
+                NavigationLink { WelcomeView(embedded: true) { dismiss() } } label: {
+                    title(L("Step-by-step setup"), "checklist")
+                }
             } footer: {
                 if pairer.paired { Text(L("This iPhone is already paired.")) }
             }

@@ -66,10 +66,9 @@ Changing the iPhone passcode makes the file stop working. Make a new one when th
 You need **Developer Mode** turned on, and a signing tool such as ESign with a certificate that has the **Network Extension** entitlement.
 
 1. **Sign and install.** Download `Lochanger.ipa`, keep the `TunnelProv` extension, then sign and install it.
-2. **Allow access.** Turn on Wi-Fi, open Lochanger, and allow Local Network and Location.
-3. **Pair once.** On iOS 27, tap **Pair on this iPhone**. Then open Settings > Privacy & Security > Developer Mode and pair with Lochanger. On older versions, [import a pairing file](#pairing-before-ios-27).
-4. **Allow the VPN.** Return to the app and accept the VPN configuration.
-5. **Go.** When the status shows **Ready**, pick a place and tap **Set here**.
+2. **Follow the setup.** Turn on Wi-Fi and open Lochanger. It walks you through access, pairing, the VPN and the connection, and notices what is already done.
+3. **Pair when asked.** On iOS 27, open Settings > Privacy & Security > Developer Mode and pair with Lochanger. On older versions, [import a pairing file](#pairing-before-ios-27).
+4. **Go.** When the status shows **Ready**, pick a place and tap **Set here**.
 
 <details>
 <summary><b>Changed the bundle ID, or have no Network Extension entitlement?</b></summary>
