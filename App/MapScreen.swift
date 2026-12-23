@@ -295,7 +295,7 @@ struct MapScreen: View {
             if engine.blocked { cellularHint }
             VStack(alignment: .leading, spacing: 14) {
                 if mover.mode != .idle {
-                    MovePanel(mover: mover, title: engine.active?.name ?? L("Moving"))
+                    MovePanel(mover: mover, heading: heading, title: engine.active?.name ?? L("Moving"))
                 } else if plan.isOpen {
                     RoutePanel(plan: plan, canStart: pairer.paired) { panel = .routeStart }
                 } else if let place = selected ?? engine.active {
@@ -311,13 +311,9 @@ struct MapScreen: View {
             .glass(RoundedRectangle(cornerRadius: 30, style: .continuous))
         }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { bottomFrame = $0 }
-        // Overlays keep these out of the map's safe area, so the map centre does not shift.
-        .overlay(alignment: .topTrailing) { tools.alignmentGuide(.top) { $0[.bottom] + 10 } }
-        .overlay(alignment: .topLeading) {
-            if mover.mode == .stick {
-                Joystick(heading: heading).alignmentGuide(.top) { $0[.bottom] + 10 }
-            }
-        }
+        // An overlay keeps the buttons out of the map's safe area, so the map centre does not shift.
+        // Shifted up by its own measured height, so it always clears the card.
+        .overlay(alignment: .topTrailing) { tools.offset(y: -(toolsFrame.height + 10)) }
         .padding(.horizontal, 12)
         .padding(.bottom, 6)
         .animation(.snappy(duration: 0.28), value: selected)

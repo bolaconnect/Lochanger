@@ -89,6 +89,8 @@ struct RoutePanel: View {
 /// Card shown while moving.
 struct MovePanel: View {
     @ObservedObject var mover: Mover
+    /// Current map heading in degrees, for the joystick.
+    let heading: Double
     let title: String
 
     var body: some View {
@@ -98,11 +100,19 @@ struct MovePanel: View {
                 ProgressView(value: mover.progress).tint(Theme.fake)
                 Text(L("\(MotionText.distance(mover.remaining)) left, about \(MotionText.time(mover.remaining, speed: mover.speed))"))
                     .font(.subheadline).foregroundStyle(.secondary)
+                SpeedSlider(speed: $mover.speed)
             } else {
-                Text(L("Drag the joystick to move. Up follows the top of the map."))
-                    .font(.subheadline).foregroundStyle(.secondary)
+                HStack(spacing: 20) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("\(Int(mover.speed)) km/h").font(.title2.weight(.bold).monospacedDigit())
+                        Slider(value: $mover.speed, in: 1...120, step: 1) { Text(L("Speed")) }
+                        Text(L("Drag the joystick to move. Up follows the top of the map."))
+                            .font(.footnote).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Joystick(heading: heading)
+                }
             }
-            SpeedSlider(speed: $mover.speed)
             HStack(spacing: 10) {
                 if mover.mode == .route {
                     Button(mover.paused ? L("Resume") : L("Pause")) { mover.paused.toggle() }.buttonStyle(QuietButton())
@@ -135,8 +145,7 @@ struct Joystick: View {
     private let reach: CGFloat = 44
 
     var body: some View {
-        Circle().fill(Color.clear).frame(width: 136, height: 136)
-            .glass(Circle())
+        Circle().fill(Color.primary.opacity(0.08)).frame(width: 136, height: 136)
             .overlay {
                 Circle().fill(Theme.action).frame(width: 56, height: 56)
                     .overlay(Image(systemName: "arrow.up.and.down.and.arrow.left.and.right")

@@ -1,3 +1,7 @@
+## 0.6.2
+
+- Fixed: the joystick covered the speed control. It now sits inside the card, next to the speed
+
 ## 0.6.1
 
 - Add a ready-made shortcut from a link. It reconnects by itself when you open Lochanger, without switching apps, and replaces the old automatic mode
