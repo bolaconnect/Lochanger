@@ -2,7 +2,7 @@ name: Build IPA
 on:
   push:
     branches: [main]
-    paths-ignore: [README.md, README.vi.md, THIRD_PARTY.txt]
+    paths-ignore: [README.md, README.vi.md, THIRD_PARTY.txt, 'docs/**']
   workflow_dispatch:
 permissions:
   contents: write # to create releases

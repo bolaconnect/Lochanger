@@ -1,56 +1,108 @@
+<div align="center">
+
+<img src="docs/images/icon.png" width="112" alt="Lochanger icon">
+
 # Lochanger
+
+**Simulate GPS on your iPhone, from your iPhone.**
+
+[![Release](https://img.shields.io/github/v/release/bolaconnect/Lochanger?label=release&color=C9256F)](https://github.com/bolaconnect/Lochanger/releases/latest)
+[![Build](https://github.com/bolaconnect/Lochanger/actions/workflows/build.yml/badge.svg)](https://github.com/bolaconnect/Lochanger/actions/workflows/build.yml)
+![iOS 27](https://img.shields.io/badge/iOS-27-0A6CFF)
+![English and Vietnamese](https://img.shields.io/badge/languages-EN%20%7C%20VI-555)
 
 **English** | [Tiếng Việt](README.vi.md)
 
-Lochanger simulates GPS location directly on your iPhone. It uses the same developer channel as Xcode's Simulate Location, with no jailbreak and no computer after installation.
+### [Download the latest IPA](https://github.com/bolaconnect/Lochanger/releases/latest/download/Lochanger.ipa)
 
-**[Download the latest IPA](https://github.com/bolaconnect/Lochanger/releases/latest/download/Lochanger.ipa)** or see [all releases](https://github.com/bolaconnect/Lochanger/releases).
+</div>
 
-## Features
+<p align="center">
+  <img src="docs/images/set-en.png" width="24%" alt="Map with a real location in blue, a simulated location in pink and a dotted line between them">
+  <img src="docs/images/route-en.png" width="24%" alt="A route drawn on the map with travel progress and a speed slider">
+  <img src="docs/images/joystick-en.png" width="24%" alt="Joystick next to the speed control">
+  <img src="docs/images/favorites-en.png" width="24%" alt="Favorites grouped into Home, Work and Travel, ready to be reordered">
+</p>
+<p align="center"><sub>Illustrations of the app with a fictional map.</sub></p>
 
-- Set a location from the map, search, coordinates or a Google Maps link
-- Travel along real routes at a chosen speed, or move freely with a joystick
-- Favorites with groups, recent places, GPX import and export
-- Timer, daily schedules and Shortcuts actions
-- Clear display of your real and simulated locations
-- English and Vietnamese
+Lochanger changes the location that iOS reports to your apps. It uses the same developer channel as Xcode's Simulate Location, so there is no jailbreak, and no computer is needed once the app is installed.
 
-## Requirements
+## What it does
 
-- iOS 27 for pairing on the device. On iOS 26.4 or later you can import an existing RPPairing file instead
-- Developer Mode turned on
-- A signing tool such as ESign, and a certificate with the Network Extension entitlement. Without that entitlement, turn off "Use Lochanger's built-in VPN" and use LocalDevVPN
+| | |
+| --- | --- |
+| **Set a location** | Tap the map, search, or paste coordinates or a Google Maps link |
+| **Travel a route** | Follow real roads on foot, by bicycle, motorbike or car, from 1 to 120 km/h. Stop, turn back or start over on arrival |
+| **Move freely** | Drag the joystick and change speed as you go |
+| **Keep places** | Favorites in groups you can reorder, recent places, and backup to a file |
+| **Automate** | Timer, daily schedules, and actions for Shortcuts and Siri |
+| **Use GPX** | Open a GPX file as a route, or export the current one |
+| **Know where you are** | Blue is always your real location. Pink is always the simulated one |
 
 ## Install
 
-1. Download `Lochanger.ipa` and sign it. Keep the `TunnelProv` extension.
-2. If you change the bundle ID, the extension must be `<app bundle ID>.tunnel`.
-3. Install the app, turn on Wi-Fi and allow Local Network and Location access.
-4. Tap **Pair on this iPhone**, then open Settings > Privacy & Security > Developer Mode and pair with Lochanger.
-5. Return to the app and allow the VPN configuration. When the status says **Ready**, pick a place and tap **Set here**.
+You need **iOS 27**, **Developer Mode** turned on, and a signing tool such as ESign with a certificate that has the **Network Extension** entitlement.
+
+1. **Sign and install.** Download `Lochanger.ipa`, keep the `TunnelProv` extension, then sign and install it.
+2. **Allow access.** Turn on Wi-Fi, open Lochanger, and allow Local Network and Location.
+3. **Pair once.** Tap **Pair on this iPhone**. Then open Settings > Privacy & Security > Developer Mode and pair with Lochanger.
+4. **Allow the VPN.** Return to the app and accept the VPN configuration.
+5. **Go.** When the status shows **Ready**, pick a place and tap **Set here**.
+
+<details>
+<summary><b>Changed the bundle ID, or have no Network Extension entitlement?</b></summary>
+
+- If you change the bundle ID, the extension must be `<app bundle ID>.tunnel`.
+- Without the entitlement, turn off **Use Lochanger's built-in VPN** in Settings > Connection and use LocalDevVPN instead.
+- On iOS 26.4 or later you cannot pair on the device, but you can import an existing RPPairing file.
+
+</details>
+
+### On cellular data
+
+iOS often refuses the connection while cellular data is on. The ready-made shortcut fixes this. It turns cellular data off and on each time you open Lochanger, and the app connects during that moment.
+
+**[Get the shortcut](https://www.icloud.com/shortcuts/63e29fc87a8a431f88afae80ffa63b1c)** and keep its name. Check that its first line says Lochanger, Is Opened.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Lochanger] -->|local VPN loop| B[iOS developer service]
+    B -->|simulated location| C[iOS location system]
+    C --> D[Maps and other apps]
+```
+
+The VPN never leaves your iPhone. It only sends packets for one private address back to the same device. The app goes online to load maps, search and find routes with Apple Maps, check GitHub for updates, and download and sign Apple's developer disk image when needed.
 
 ## Troubleshooting
 
 | Problem | What to do |
 | --- | --- |
-| iOS is blocking the connection | Turn Airplane Mode on for a few seconds, then off. This is common on cellular data |
+| iOS is blocking the connection | Add the shortcut above, or turn Airplane Mode on for a few seconds and then off |
 | The VPN does not start | Check that the certificate has the Network Extension entitlement |
-| The disk image does not mount | Connect to the Internet and try again. It must be mounted again after a restart |
-| Something else | Tap the status, open **Connection log** and attach it to an issue |
+| It stopped working after a restart | Connect once with Internet on, so the disk image can be mounted again |
+| Pairing fails after a passcode change | Pair again |
+| Something else | Open Settings > Connection > Connection log and attach it to an [issue](https://github.com/bolaconnect/Lochanger/issues) |
 
-iOS marks simulated locations, so apps can detect them. Some services restrict accounts for this. Use Lochanger for testing and on your own device.
+To stop, tap **Use real GPS**, or swipe the app away. Swiping it away also turns off its VPN.
 
-A pairing file gives deep access to your iPhone. Never share it or attach it to an issue.
+> [!IMPORTANT]
+> iOS marks simulated locations, so apps can detect them, and some services restrict accounts for it. Use Lochanger for testing, on your own device.
+
+> [!WARNING]
+> A pairing file gives deep access to your iPhone. Never share it or attach it to an issue.
 
 ## Build
 
-GitHub Actions builds every push to `main`. Raising `MARKETING_VERSION` in `project.yml` and adding a section to `CHANGELOG.md` publishes a new release.
+GitHub Actions builds every push to `main`. A new `MARKETING_VERSION` in `project.yml`, with a matching section in [CHANGELOG.md](CHANGELOG.md), publishes a release.
 
 | Folder | Contents |
 | --- | --- |
 | `App` | SwiftUI app and translations |
 | `Core` | Connection core in C, on top of idevice |
 | `Tunnel` | On-device VPN extension |
+| `docs` | Images for this page |
 
 ## Add a language
 
@@ -60,6 +112,4 @@ GitHub Actions builds every push to `main`. Raising `MARKETING_VERSION` in `proj
 
 ## Credits
 
-Lochanger uses [idevice](https://github.com/jkcoxson/idevice) by Jackson Coxson (MIT). See [THIRD_PARTY.txt](THIRD_PARTY.txt).
-
-Made by [bolaconnect](https://github.com/bolaconnect).
+Made by [bolaconnect](https://github.com/bolaconnect). Built on [idevice](https://github.com/jkcoxson/idevice) by Jackson Coxson (MIT), see [THIRD_PARTY.txt](THIRD_PARTY.txt).

@@ -1,47 +1,98 @@
+<div align="center">
+
+<img src="docs/images/icon.png" width="112" alt="Biểu tượng Lochanger">
+
 # Lochanger
+
+**Giả lập GPS trên iPhone, làm ngay trên iPhone.**
+
+[![Phiên bản](https://img.shields.io/github/v/release/bolaconnect/Lochanger?label=release&color=C9256F)](https://github.com/bolaconnect/Lochanger/releases/latest)
+[![Build](https://github.com/bolaconnect/Lochanger/actions/workflows/build.yml/badge.svg)](https://github.com/bolaconnect/Lochanger/actions/workflows/build.yml)
+![iOS 27](https://img.shields.io/badge/iOS-27-0A6CFF)
+![Tiếng Anh và tiếng Việt](https://img.shields.io/badge/languages-EN%20%7C%20VI-555)
 
 [English](README.md) | **Tiếng Việt**
 
-Lochanger giả lập vị trí GPS ngay trên iPhone. App dùng đúng kênh dành cho nhà phát triển mà Simulate Location của Xcode dùng, không cần jailbreak và không cần máy tính sau khi cài.
+### [Tải IPA mới nhất](https://github.com/bolaconnect/Lochanger/releases/latest/download/Lochanger.ipa)
 
-**[Tải IPA mới nhất](https://github.com/bolaconnect/Lochanger/releases/latest/download/Lochanger.ipa)** hoặc xem [tất cả phiên bản](https://github.com/bolaconnect/Lochanger/releases).
+</div>
 
-## Tính năng
+<p align="center">
+  <img src="docs/images/set-vi.png" width="24%" alt="Bản đồ có vị trí thật màu xanh, vị trí giả lập màu hồng và đường chấm nối hai điểm">
+  <img src="docs/images/route-vi.png" width="24%" alt="Tuyến đường trên bản đồ, tiến độ và thanh tốc độ">
+  <img src="docs/images/joystick-vi.png" width="24%" alt="Cần điều khiển nằm cạnh phần chỉnh tốc độ">
+  <img src="docs/images/favorites-vi.png" width="24%" alt="Địa điểm yêu thích chia nhóm Nhà, Công việc, Du lịch và sắp xếp được">
+</p>
+<p align="center"><sub>Hình minh họa giao diện app với bản đồ tưởng tượng.</sub></p>
 
-- Đặt vị trí từ bản đồ, tìm kiếm, tọa độ hoặc link Google Maps
-- Đi theo đường thật với tốc độ tùy chọn, hoặc đi tự do bằng joystick
-- Yêu thích có chia nhóm, nơi vừa dùng, nhập và xuất GPX
-- Hẹn giờ, lịch hằng ngày và lệnh cho app Phím tắt
-- Phân biệt rõ vị trí thật và vị trí giả lập
-- Tiếng Anh và tiếng Việt
+Lochanger thay đổi vị trí mà iOS báo cho các app. App dùng đúng kênh dành cho nhà phát triển mà Simulate Location của Xcode dùng, nên không cần jailbreak, và cài xong là không cần máy tính nữa.
 
-## Yêu cầu
+## Làm được gì
 
-- iOS 27 để ghép đôi ngay trên máy. Từ iOS 26.4 có thể nhập file RPPairing có sẵn
-- Đã bật Chế độ nhà phát triển
-- Công cụ ký như ESign và chứng chỉ có quyền Network Extension. Nếu không có quyền này, tắt "Dùng VPN có sẵn trong Lochanger" và dùng LocalDevVPN
+| | |
+| --- | --- |
+| **Đặt vị trí** | Chạm vào bản đồ, tìm kiếm, dán tọa độ hoặc link Google Maps |
+| **Đi theo tuyến** | Theo đường thật: đi bộ, xe đạp, xe máy, ô tô, từ 1 đến 120 km/h. Tới nơi thì dừng, quay đầu hoặc đi lại từ đầu |
+| **Đi tự do** | Kéo joystick, vừa đi vừa chỉnh tốc độ |
+| **Lưu địa điểm** | Yêu thích chia nhóm và sắp xếp được, nơi vừa dùng, sao lưu ra file |
+| **Tự động** | Hẹn giờ, lịch hằng ngày, lệnh cho Phím tắt và Siri |
+| **Dùng GPX** | Mở file GPX làm tuyến đường, hoặc xuất tuyến hiện tại |
+| **Không nhầm lẫn** | Màu xanh luôn là vị trí thật. Màu hồng luôn là vị trí giả lập |
 
 ## Cài đặt
 
-1. Tải `Lochanger.ipa` rồi ký. Giữ extension `TunnelProv`.
-2. Nếu đổi bundle ID thì extension phải là `<bundle ID app>.tunnel`.
-3. Cài app, bật Wi-Fi, cho phép Mạng cục bộ và Vị trí.
-4. Bấm **Ghép đôi trên máy này**, rồi mở Cài đặt > Quyền riêng tư & Bảo mật > Chế độ nhà phát triển để ghép với Lochanger.
-5. Quay lại app và cho phép cấu hình VPN. Khi trạng thái là **Sẵn sàng**, chọn một nơi rồi bấm **Đặt ở đây**.
+Bạn cần **iOS 27**, đã bật **Chế độ nhà phát triển**, và công cụ ký như ESign với chứng chỉ có quyền **Network Extension**.
+
+1. **Ký và cài.** Tải `Lochanger.ipa`, giữ extension `TunnelProv`, rồi ký và cài.
+2. **Cho phép truy cập.** Bật Wi-Fi, mở Lochanger, cho phép Mạng cục bộ và Vị trí.
+3. **Ghép đôi một lần.** Bấm **Ghép đôi trên máy này**. Sau đó mở Cài đặt > Quyền riêng tư & Bảo mật > Chế độ nhà phát triển để ghép với Lochanger.
+4. **Cho phép VPN.** Quay lại app và chấp nhận cấu hình VPN.
+5. **Dùng thôi.** Khi trạng thái là **Sẵn sàng**, chọn một nơi rồi bấm **Đặt ở đây**.
+
+<details>
+<summary><b>Đổi bundle ID, hoặc chứng chỉ không có quyền Network Extension?</b></summary>
+
+- Nếu đổi bundle ID thì extension phải là `<bundle ID app>.tunnel`.
+- Nếu không có quyền này, tắt **Dùng VPN có sẵn trong Lochanger** ở Cài đặt > Kết nối và dùng LocalDevVPN.
+- Từ iOS 26.4, máy không tự ghép đôi được nhưng có thể nhập file RPPairing có sẵn.
+
+</details>
+
+### Khi dùng 4G/5G
+
+iOS thường từ chối kết nối khi đang bật dữ liệu di động. Phím tắt làm sẵn xử lý việc này: mỗi lần bạn mở Lochanger, nó tắt rồi bật lại dữ liệu di động, và app kết nối đúng lúc đó.
+
+**[Lấy phím tắt](https://www.icloud.com/shortcuts/63e29fc87a8a431f88afae80ffa63b1c)** và giữ nguyên tên. Kiểm tra dòng đầu có ghi Lochanger, Được mở.
+
+## Cách hoạt động
+
+```mermaid
+flowchart LR
+    A[Lochanger] -->|VPN nội bộ| B[Dịch vụ nhà phát triển của iOS]
+    B -->|vị trí giả lập| C[Hệ thống định vị iOS]
+    C --> D[Bản đồ và các app khác]
+```
+
+VPN không đi ra khỏi iPhone. Nó chỉ chuyển gói tin gửi tới một địa chỉ nội bộ quay lại chính máy đó. App chỉ lên mạng để tải bản đồ, tìm kiếm và tìm đường bằng Apple Maps, hỏi GitHub xem có bản mới không, và tải, xin chữ ký cho disk image nhà phát triển của Apple khi cần.
 
 ## Xử lý lỗi
 
 | Vấn đề | Cách làm |
 | --- | --- |
-| iOS đang chặn kết nối | Bật chế độ máy bay vài giây rồi tắt. Thường gặp khi dùng 4G/5G |
+| iOS đang chặn kết nối | Thêm phím tắt ở trên, hoặc bật chế độ máy bay vài giây rồi tắt |
 | VPN không bật | Kiểm tra chứng chỉ có quyền Network Extension |
-| Không mount được disk image | Kết nối Internet rồi thử lại. Sau khi khởi động lại máy phải mount lại |
-| Lỗi khác | Chạm vào ô trạng thái, mở **Nhật ký kết nối** và đính kèm khi báo lỗi |
+| Khởi động lại máy xong không dùng được | Kết nối một lần lúc có Internet để app mount lại disk image |
+| Đổi mật mã xong không kết nối được | Ghép đôi lại |
+| Lỗi khác | Mở Cài đặt > Kết nối > Nhật ký kết nối và đính kèm vào [issue](https://github.com/bolaconnect/Lochanger/issues) |
 
-iOS có đánh dấu vị trí giả lập nên các app có thể phát hiện, và một số dịch vụ có thể hạn chế tài khoản. Hãy dùng Lochanger để thử nghiệm và trên máy của chính bạn.
+Muốn dừng, bấm **Về GPS thật** hoặc vuốt tắt app. Vuốt tắt cũng tắt luôn VPN của app.
 
-Pairing file cho quyền truy cập sâu vào iPhone. Đừng chia sẻ hoặc đính kèm khi báo lỗi.
+> [!IMPORTANT]
+> iOS có đánh dấu vị trí giả lập nên các app có thể phát hiện, và một số dịch vụ có thể hạn chế tài khoản. Hãy dùng Lochanger để thử nghiệm, trên máy của chính bạn.
+
+> [!WARNING]
+> Pairing file cho quyền truy cập sâu vào iPhone. Đừng chia sẻ hoặc đính kèm vào issue.
 
 Cách build và thêm ngôn ngữ mới: xem [README tiếng Anh](README.md#build).
 
-Phát triển bởi [bolaconnect](https://github.com/bolaconnect).
+Phát triển bởi [bolaconnect](https://github.com/bolaconnect), dựa trên thư viện [idevice](https://github.com/jkcoxson/idevice) của Jackson Coxson (MIT).
