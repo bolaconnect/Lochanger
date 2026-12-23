@@ -10,10 +10,17 @@ env:
   IDEVICE_COMMIT: 49e95846aede47a819177fcd51fcfbf92f1087a1
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+
+      # Dùng Xcode 26 mới nhất có trên máy để có giao diện kính lỏng.
+      - name: Select Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
 
       - name: Cache idevice
         id: cache
