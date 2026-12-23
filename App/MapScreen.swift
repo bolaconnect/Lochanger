@@ -63,6 +63,7 @@ struct MapScreen: View {
                 if pairer.paired { engine.connect() }
             }
             .onAppear {
+                Appearance.saved.apply()
                 verifier.start()
                 updates.check()
                 guard pairer.paired else {

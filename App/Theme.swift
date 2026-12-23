@@ -102,3 +102,29 @@ struct RealMarker: View {
             .allowsHitTesting(false)
     }
 }
+
+enum Appearance: String, CaseIterable, Identifiable {
+    case system, light, dark
+    static let key = "appearance"
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .system: return L("Same as iPhone")
+        case .light: return L("Light")
+        case .dark: return L("Dark")
+        }
+    }
+
+    static var saved: Appearance {
+        UserDefaults.standard.string(forKey: key).flatMap { Appearance(rawValue: $0) } ?? .system
+    }
+
+    /// Set on the windows, so the map and open sheets change together. Call from the main thread.
+    func apply() {
+        let style: UIUserInterfaceStyle = self == .light ? .light : self == .dark ? .dark : .unspecified
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            scene.windows.forEach { $0.overrideUserInterfaceStyle = style }
+        }
+    }
+}

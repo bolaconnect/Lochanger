@@ -31,6 +31,7 @@ struct SettingsView: View {
     @ObservedObject private var updates = Updates.shared
     @ObservedObject private var language = Language.shared
     @AppStorage("mapLook") private var look = MapLook.standard
+    @AppStorage(Appearance.key) private var appearance = Appearance.system
 
     var body: some View {
         SheetShell(embedded: false) {
@@ -64,6 +65,10 @@ struct SettingsView: View {
                     Picker(selection: $look) {
                         ForEach(MapLook.allCases) { Text($0.title).tag($0) }
                     } label: { Label(L("Map style"), systemImage: "map.fill") }
+                    Picker(selection: $appearance) {
+                        ForEach(Appearance.allCases) { Text($0.title).tag($0) }
+                    } label: { Label(L("Appearance"), systemImage: "circle.lefthalf.filled") }
+                    .onChange(of: appearance) { _, new in new.apply() }
                     Picker(selection: Binding(get: { language.choice }, set: { language.set($0) })) {
                         Text(L("Same as iPhone")).tag(Language.system)
                         ForEach(language.codes, id: \.self) { Text(language.name($0)).tag($0) }

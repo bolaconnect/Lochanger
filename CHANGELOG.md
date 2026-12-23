@@ -1,6 +1,7 @@
 ## 0.6.3
 
 - Change the language in Lochanger's own settings, without restarting
+- Choose light or dark appearance, or follow your iPhone
 - Text on the cards is easier to read over a dark map
 - The "iOS is blocking the connection" card no longer flashes while the shortcut reconnects
 - Places get their name even if the network drops during lookup, also in the recent list
