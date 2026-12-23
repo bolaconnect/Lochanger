@@ -1,8 +1,11 @@
+import Combine
 import CoreLocation
 import Foundation
 
 /// Theo dõi vị trí mà iOS đang báo cho các app, và nhớ vị trí thật gần nhất.
 final class Verifier: NSObject, ObservableObject, CLLocationManagerDelegate {
+    static let shared = Verifier()
+
     @Published private(set) var reported: CLLocationCoordinate2D?
     @Published private(set) var isFake = false
     @Published private(set) var real: CLLocationCoordinate2D?
@@ -27,6 +30,6 @@ final class Verifier: NSObject, ObservableObject, CLLocationManagerDelegate {
 
     private func moved(from old: CLLocationCoordinate2D?, to new: CLLocation) -> Bool {
         guard let old = old else { return true }
-        return new.distance(from: CLLocation(latitude: old.latitude, longitude: old.longitude)) > 3
+        return new.distance(from: CLLocation(latitude: old.latitude, longitude: old.longitude)) > 1
     }
 }

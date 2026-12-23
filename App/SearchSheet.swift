@@ -3,6 +3,7 @@ import SwiftUI
 
 struct SearchSheet: View {
     @ObservedObject var store: PlaceStore
+    var title = "Chọn địa điểm"
     let pick: (Place) -> Void
 
     @StateObject private var search = PlaceSearch()
@@ -19,7 +20,7 @@ struct SearchSheet: View {
             }
             .listStyle(.plain)
             .safeAreaInset(edge: .top) { field }
-            .navigationTitle("Chọn địa điểm")
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Đóng") { dismiss() } } }
             .onAppear { focused = store.favorites.isEmpty && store.recents.isEmpty }
@@ -78,18 +79,9 @@ struct SearchSheet: View {
             Text("Bấm ngôi sao ở một địa điểm để lưu vào đây.").foregroundStyle(.secondary)
         }
         if !store.favorites.isEmpty {
-            Section("Yêu thích") {
-                ForEach(store.favorites) { place in
-                    Button { pick(place) } label: { row(place.name, subtitle(place), "star.fill") }
-                        .swipeActions(edge: .leading) {
-                            Button("Đổi tên") {
-                                newName = place.name
-                                renaming = place
-                            }
-                            .tint(Theme.real)
-                        }
-                }
-                .onDelete { store.removeFavorites(at: $0) }
+            ForEach(PlaceGroup.allCases) { group in
+                let places = store.favorites.filter { ($0.group ?? .other) == group }
+                if !places.isEmpty { favorites(group, places) }
             }
         }
         if !store.recents.isEmpty {
@@ -98,6 +90,33 @@ struct SearchSheet: View {
                     Button { pick(place) } label: { row(place.name, subtitle(place), "clock") }
                 }
                 .onDelete { store.removeRecents(at: $0) }
+            }
+        }
+    }
+
+    private func favorites(_ group: PlaceGroup, _ places: [Place]) -> some View {
+        Section(group == .other ? "Yêu thích" : group.title) {
+            ForEach(places) { place in
+                Button { pick(place) } label: { row(place.name, subtitle(place), group.icon) }
+                    .contextMenu {
+                        Button {
+                            newName = place.name
+                            renaming = place
+                        } label: { Label("Đổi tên", systemImage: "pencil") }
+                        Menu("Chuyển nhóm") {
+                            ForEach(PlaceGroup.allCases) { choice in
+                                Button { store.setGroup(choice, for: place) } label: {
+                                    Label(choice.title, systemImage: choice.icon)
+                                }
+                            }
+                        }
+                        Button(role: .destructive) { store.toggleFavorite(place) } label: {
+                            Label("Bỏ yêu thích", systemImage: "trash")
+                        }
+                    }
+                    .swipeActions(edge: .trailing) {
+                        Button("Bỏ", role: .destructive) { store.toggleFavorite(place) }
+                    }
             }
         }
     }

@@ -26,4 +26,10 @@ Nếu build lỗi, tải `build-log` và gửi lại file đó.
 
 Nếu app báo iOS đang chặn kết nối, bật chế độ máy bay vài giây rồi tắt. App tự nối lại.
 
+## Phím tắt
+
+Tìm "ViTri" trong app Phím tắt. Có hai lệnh: "Đặt vị trí" (chọn trong yêu thích) và "Về GPS thật". Cả hai sẽ mở app.
+
+Vuốt tắt ViTri trong đa nhiệm là dừng giả lập và tắt luôn VPN của ViTri.
+
 Pairing file cho quyền truy cập sâu vào iPhone. Đừng đưa file này lên GitHub.

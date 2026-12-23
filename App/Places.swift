@@ -1,6 +1,30 @@
+import Combine
 import CoreLocation
 import Foundation
 import MapKit
+
+enum PlaceGroup: String, Codable, CaseIterable, Identifiable {
+    case home, work, travel, other
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .home: return "Nhà"
+        case .work: return "Công việc"
+        case .travel: return "Du lịch"
+        case .other: return "Khác"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .home: return "house.fill"
+        case .work: return "briefcase.fill"
+        case .travel: return "suitcase.fill"
+        case .other: return "star.fill"
+        }
+    }
+}
 
 struct Place: Codable, Identifiable, Equatable {
     var id = UUID()
@@ -8,6 +32,7 @@ struct Place: Codable, Identifiable, Equatable {
     var detail: String
     var latitude: Double
     var longitude: Double
+    var group: PlaceGroup?
 
     var coordinate: CLLocationCoordinate2D { CLLocationCoordinate2D(latitude: latitude, longitude: longitude) }
     var coordinateText: String {
@@ -21,6 +46,8 @@ struct Place: Codable, Identifiable, Equatable {
 }
 
 final class PlaceStore: ObservableObject {
+    static let shared = PlaceStore()
+
     @Published private(set) var favorites: [Place] = PlaceStore.load("favorites")
     @Published private(set) var recents: [Place] = PlaceStore.load("recents")
 
@@ -42,15 +69,41 @@ final class PlaceStore: ObservableObject {
         save()
     }
 
+    func setGroup(_ group: PlaceGroup, for place: Place) {
+        guard let index = favorites.firstIndex(where: { $0.id == place.id }) else { return }
+        favorites[index].group = group
+        save()
+    }
+
+    func icon(_ place: Place) -> String {
+        guard let saved = favorites.first(where: { $0.isSame(as: place) }) else { return "clock" }
+        return (saved.group ?? .other).icon
+    }
+
+    func backup() -> Data? {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return try? encoder.encode(favorites)
+    }
+
+    /// Gộp file sao lưu vào danh sách hiện có, bỏ qua nơi đã lưu. Trả về số nơi được thêm.
+    func restore(_ data: Data) throws -> Int {
+        let incoming = try JSONDecoder().decode([Place].self, from: data)
+            .filter { CLLocationCoordinate2DIsValid($0.coordinate) }
+        var added = 0
+        for var place in incoming where !isFavorite(place) {
+            place.id = UUID()
+            favorites.append(place)
+            added += 1
+        }
+        save()
+        return added
+    }
+
     func used(_ place: Place) {
         recents.removeAll { $0.isSame(as: place) }
         recents.insert(place, at: 0)
         if recents.count > 20 { recents.removeLast(recents.count - 20) }
-        save()
-    }
-
-    func removeFavorites(at offsets: IndexSet) {
-        favorites.remove(atOffsets: offsets)
         save()
     }
 

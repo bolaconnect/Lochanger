@@ -1,7 +1,10 @@
+import Combine
 import Foundation
 
 /// Cho iPhone ghép đôi với chính app này (iOS 27 trở lên). Dùng từ luồng chính.
 final class Pairer: ObservableObject {
+    static let shared = Pairer()
+
     @Published private(set) var running = false
     @Published private(set) var paired = Files.hasPairing
     @Published private(set) var pin: String?

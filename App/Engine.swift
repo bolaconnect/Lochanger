@@ -1,9 +1,12 @@
+import Combine
 import CoreLocation
 import Foundation
 import Network
 
 /// Giữ kết nối và gửi vị trí. Tự thử lại liên tục, thử ngay khi mạng vừa đổi.
 final class Engine: ObservableObject {
+    static let shared = Engine()
+
     enum Phase: Equatable { case off, connecting, connected }
 
     @Published private(set) var phase: Phase = .off
@@ -11,6 +14,8 @@ final class Engine: ObservableObject {
     @Published private(set) var simulating = false
     /// iOS từ chối kết nối, thường do đang dùng mạng di động.
     @Published private(set) var blocked = false
+    /// Nơi đang được giả lập.
+    @Published private(set) var active: Place?
 
     private let log = AppLog.shared
     private let condition = NSCondition()
@@ -24,10 +29,12 @@ final class Engine: ObservableObject {
     private var session: OpaquePointer?
     private var applied = false
     private var lastVPN = Date.distantPast
+    private var lostAt: Date?
+    private var warned = false
 
     private let monitor = NWPathMonitor()
 
-    init() {
+    private init() {
         monitor.pathUpdateHandler = { [weak self] path in
             var parts: [String] = []
             if path.usesInterfaceType(.wifi) { parts.append("Wi-Fi") }
@@ -67,15 +74,36 @@ final class Engine: ObservableObject {
         condition.signal()
         condition.unlock()
         simulating = false
+        active = nil
+        SavedSession.clear()
     }
 
-    func simulate(_ coordinate: CLLocationCoordinate2D) {
+    func simulate(_ place: Place) {
+        condition.lock()
+        target = place.coordinate
+        condition.unlock()
+        active = place
+        simulating = true
+        SavedSession.save(place)
+        Notifier.askPermission()
+        connect()
+        poke()
+    }
+
+    /// Dời vị trí đang giả lập, dùng khi di chuyển.
+    func move(to coordinate: CLLocationCoordinate2D) {
+        guard simulating else { return }
         condition.lock()
         target = coordinate
         condition.unlock()
-        simulating = true
-        connect()
         poke()
+    }
+
+    /// Cập nhật tên sau khi tra được địa chỉ, hoặc nơi dừng sau khi di chuyển.
+    func relabel(_ place: Place) {
+        guard simulating else { return }
+        active = place
+        SavedSession.save(place)
     }
 
     func stopSimulating() {
@@ -83,6 +111,8 @@ final class Engine: ObservableObject {
         target = nil
         condition.unlock()
         simulating = false
+        active = nil
+        SavedSession.clear()
         poke()
     }
 
@@ -103,7 +133,15 @@ final class Engine: ObservableObject {
             condition.unlock()
             if !go { break }
 
+            if goal == nil {
+                lostAt = nil
+                warned = false
+            }
             if session == nil && !open() {
+                if goal != nil, !warned, let since = lostAt, Date().timeIntervalSince(since) > 8 {
+                    warned = true
+                    Notifier.lost()
+                }
                 pause(0.6)
                 continue
             }
@@ -114,6 +152,11 @@ final class Engine: ObservableObject {
                     continue
                 }
                 if !applied { log.add("Đã gửi vị trí giả lập") }
+                lostAt = nil
+                if warned {
+                    warned = false
+                    Notifier.clearLost()
+                }
                 applied = true
             } else if applied {
                 let result = withError { vt_clear_location(session, 8000, $0, $1) }
@@ -136,6 +179,7 @@ final class Engine: ObservableObject {
         log.add("Đã ngắt")
         DispatchQueue.main.async {
             KeepAlive.shared.end()
+            LocalVPN.shared.stop()
             self.phase = .off
             self.blocked = false
             self.detail = "Chưa kết nối"
@@ -177,6 +221,7 @@ final class Engine: ObservableObject {
     private func drop(_ reason: String) {
         if session != nil { vt_session_release(session) }
         session = nil
+        if applied, lostAt == nil { lostAt = Date() }
         applied = false
         show(.connecting, reason)
     }

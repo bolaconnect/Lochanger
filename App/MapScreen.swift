@@ -2,6 +2,11 @@ import CoreLocation
 import MapKit
 import SwiftUI
 
+enum Panel: String, Identifiable {
+    case setup, search, routeStart, timer, data
+    var id: String { rawValue }
+}
+
 enum MapLook: String, CaseIterable, Identifiable {
     case standard, hybrid, satellite
     var id: String { rawValue }
@@ -24,28 +29,25 @@ enum MapLook: String, CaseIterable, Identifiable {
 }
 
 struct MapScreen: View {
-    @StateObject private var engine = Engine()
-    @StateObject private var pairer = Pairer()
-    @StateObject private var verifier = Verifier()
-    @StateObject private var store = PlaceStore()
+    @ObservedObject private var engine = Engine.shared
+    @ObservedObject private var pairer = Pairer.shared
+    @ObservedObject private var verifier = Verifier.shared
+    @ObservedObject private var store = PlaceStore.shared
+    @ObservedObject private var mover = Mover.shared
+    @ObservedObject private var automation = Automation.shared
+    @StateObject private var plan = RoutePlan()
+    @AppStorage("travel") private var travel = Travel.motorbike
     @AppStorage("mapLook") private var look = MapLook.standard
     @State private var camera: MapCameraPosition = .userLocation(fallback: .automatic)
     @State private var selected: Place?
-    @State private var active: Place?
-    @State private var showSetup = false
-    @State private var showSearch = false
+    @State private var heading = 0.0
+    @State private var panel: Panel?
 
     var body: some View {
         map
             .safeAreaInset(edge: .bottom, spacing: 0) { bottom }
             .overlay(alignment: .top) { top }
-            .sheet(isPresented: $showSetup) { SetupView(engine: engine, pairer: pairer) }
-            .sheet(isPresented: $showSearch) {
-                SearchSheet(store: store) { place in
-                    showSearch = false
-                    select(place, move: true)
-                }
-            }
+            .sheet(item: $panel) { sheet($0) }
             .sensoryFeedback(.success, trigger: engine.phase == .connected) { _, now in now }
             .sensoryFeedback(.impact, trigger: verifier.isFake)
             .onChange(of: pairer.version) { _, _ in
@@ -53,39 +55,86 @@ struct MapScreen: View {
             }
             .onAppear {
                 verifier.start()
-                if pairer.paired { engine.connect() } else { showSetup = true }
+                guard pairer.paired else {
+                    panel = .setup
+                    return
+                }
+                // App bị iOS tắt đột ngột khi đang giả lập thì đặt lại nơi cũ.
+                if !engine.simulating, let place = SavedSession.place {
+                    engine.simulate(place)
+                } else {
+                    engine.connect()
+                }
+            }
+            .onChange(of: mover.ticks) { _, _ in follow() }
+            .onChange(of: plan.path?.length) { _, length in
+                if length != nil { withAnimation { camera = .automatic } }
             }
     }
+
+    @ViewBuilder private func sheet(_ panel: Panel) -> some View {
+        switch panel {
+        case .setup: SetupView(engine: engine, pairer: pairer)
+        case .search:
+            SearchSheet(store: store) { place in
+                self.panel = nil
+                select(place, move: true)
+            }
+        case .routeStart:
+            SearchSheet(store: store, title: "Chọn điểm đầu") { place in
+                self.panel = nil
+                if let to = plan.to { plan.open(from: place, to: to, travel: travel) }
+            }
+        case .timer: TimerSheet()
+        case .data: DataSheet(plan: plan, path: mover.mode == .route ? mover.path : plan.path)
+        }
+    }
+
+    /// Vị trí giả đang hiển thị. Khi di chuyển thì lấy điểm mới nhất vừa gửi đi.
+    private var shown: CLLocationCoordinate2D? { mover.position ?? verifier.reported }
 
     // MARK: Bản đồ
 
     private var map: some View {
         MapReader { proxy in
             Map(position: $camera) {
+                if let path = plan.path, mover.mode == .idle {
+                    MapPolyline(coordinates: path.points).stroke(Theme.fake, lineWidth: 6)
+                }
+                if mover.mode == .route {
+                    MapPolyline(coordinates: mover.path.points).stroke(Theme.fake.opacity(0.75), lineWidth: 6)
+                }
                 if verifier.isFake {
                     if let real = verifier.real {
-                        if let fake = verifier.reported {
+                        if let fake = shown, mover.mode == .idle {
                             MapPolyline(coordinates: [real, fake], contourStyle: .geodesic)
                                 .stroke(Theme.fake, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [1, 7]))
                         }
                         Annotation("Vị trí thật", coordinate: real) { RealMarker() }
                     }
-                    if let fake = verifier.reported {
-                        Annotation(active?.name ?? "Vị trí giả lập", coordinate: fake) { FakeMarker(live: true) }
+                    if let fake = shown {
+                        Annotation(engine.active?.name ?? "Vị trí giả lập", coordinate: fake) { FakeMarker(live: true) }
                     }
                 } else {
                     UserAnnotation()
                 }
-                if let place = selected, !isActive(place) {
+                if let place = plan.to ?? selected, !isActive(place) {
                     Annotation(place.name, coordinate: place.coordinate) { FakeMarker(live: false) }
                 }
             }
             .mapStyle(look.style)
             .mapControls {}
+            .onMapCameraChange { heading = $0.camera.heading }
             .onTapGesture { point in
                 guard let coordinate = proxy.convert(point, from: .local) else { return }
-                select(Place(name: "Điểm đã chọn", detail: "", latitude: coordinate.latitude,
-                             longitude: coordinate.longitude), move: false)
+                guard mover.mode == .idle else { return }
+                let place = Place(name: "Điểm đã chọn", detail: "", latitude: coordinate.latitude,
+                                  longitude: coordinate.longitude)
+                if plan.isOpen, !plan.imported, let from = plan.from {
+                    plan.open(from: from, to: place, travel: travel)
+                } else if !plan.isOpen {
+                    select(place, move: false)
+                }
             }
         }
     }
@@ -94,10 +143,16 @@ struct MapScreen: View {
 
     private var top: some View {
         HStack(alignment: .top) {
-            Button { showSetup = true } label: {
+            Button { panel = .setup } label: {
                 HStack(spacing: 8) {
                     Image(systemName: statusIcon).foregroundStyle(statusColor).frame(width: 20)
-                    Text(statusText).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(statusText).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                        if let end = automation.stopAt {
+                            Text("Dừng lúc \(end.formatted(date: .omitted, time: .shortened))")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
                 }
                 .padding(.horizontal, 16)
                 .frame(minHeight: 46)
@@ -116,10 +171,19 @@ struct MapScreen: View {
                 .accessibilityLabel("Kiểu bản đồ")
                 Button { goToReported() } label: { toolIcon("location.fill") }
                     .accessibilityLabel("Tới vị trí iOS đang báo")
-                if verifier.isFake, verifier.real != nil {
-                    Button { showBoth() } label: { toolIcon("arrow.up.left.and.arrow.down.right") }
-                        .accessibilityLabel("Xem cả vị trí thật và giả")
+                Button { toggleStick() } label: {
+                    toolIcon(mover.mode == .stick ? "gamecontroller.fill" : "gamecontroller")
                 }
+                .disabled(!pairer.paired || plan.isOpen || shown == nil)
+                .accessibilityLabel(mover.mode == .stick ? "Tắt cần điều khiển" : "Đi bằng cần điều khiển")
+                Menu {
+                    Button { panel = .timer } label: { Label("Hẹn giờ", systemImage: "timer") }
+                    Button { panel = .data } label: { Label("GPX và sao lưu", systemImage: "folder") }
+                    if verifier.isFake, verifier.real != nil {
+                        Button { showBoth() } label: { Label("Xem cả vị trí thật và giả", systemImage: "map") }
+                    }
+                } label: { toolIcon("ellipsis") }
+                .accessibilityLabel("Công cụ khác")
             }
             .buttonStyle(.plain)
             .glass(Capsule(), interactive: true)
@@ -165,8 +229,15 @@ struct MapScreen: View {
     private var bottom: some View {
         VStack(spacing: 10) {
             if engine.blocked { cellularHint }
+            if mover.mode == .stick {
+                Joystick(heading: heading).frame(maxWidth: .infinity, alignment: .trailing)
+            }
             VStack(alignment: .leading, spacing: 14) {
-                if let place = selected ?? (engine.simulating ? active : nil) {
+                if mover.mode != .idle {
+                    MovePanel(mover: mover, title: engine.active?.name ?? "Đang di chuyển")
+                } else if plan.isOpen {
+                    RoutePanel(plan: plan, canStart: pairer.paired) { panel = .routeStart }
+                } else if let place = selected ?? engine.active {
                     card(place)
                 } else {
                     browse
@@ -198,7 +269,7 @@ struct MapScreen: View {
     }
 
     @ViewBuilder private var browse: some View {
-        Button { showSearch = true } label: {
+        Button { panel = .search } label: {
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass")
                 Text("Tìm địa điểm hoặc dán tọa độ")
@@ -218,7 +289,7 @@ struct MapScreen: View {
                 HStack(spacing: 8) {
                     ForEach(quick) { place in
                         Button { select(place, move: true) } label: {
-                            Label(place.name, systemImage: store.isFavorite(place) ? "star.fill" : "clock")
+                            Label(place.name, systemImage: store.icon(place))
                                 .font(.subheadline.weight(.medium))
                                 .lineLimit(1)
                                 .padding(.horizontal, 14)
@@ -259,7 +330,7 @@ struct MapScreen: View {
             }
             .accessibilityLabel(store.isFavorite(place) ? "Bỏ yêu thích" : "Lưu vào yêu thích")
             Button {
-                if isActive(place) { showSearch = true } else { selected = nil }
+                if isActive(place) { panel = .search } else { selected = nil }
             } label: {
                 Image(systemName: isActive(place) ? "magnifyingglass" : "xmark")
                     .font(.title3).foregroundStyle(.secondary).frame(width: 44, height: 44)
@@ -269,26 +340,54 @@ struct MapScreen: View {
         .buttonStyle(.plain)
         if isActive(place) {
             Button("Về GPS thật") {
-                engine.stopSimulating()
-                active = nil
+                Control.real()
                 selected = nil
             }
             .buttonStyle(QuietButton())
         } else {
-            Button(engine.phase == .connected ? "Đặt vị trí ở đây" : "Đặt khi kết nối xong") {
-                active = place
-                selected = nil
-                store.used(place)
-                engine.simulate(place.coordinate)
+            HStack(spacing: 10) {
+                Button("Đi tới đây") {
+                    plan.open(from: currentPlace, to: place, travel: travel)
+                    selected = nil
+                }
+                .buttonStyle(QuietButton())
+                .disabled(shown == nil)
+                Button(engine.phase == .connected ? "Đặt ở đây" : "Đặt khi nối xong") {
+                    selected = nil
+                    Control.set(place)
+                }
+                .buttonStyle(PrimaryButton())
+                .disabled(!pairer.paired)
             }
-            .buttonStyle(PrimaryButton())
-            .disabled(!pairer.paired)
         }
     }
 
     // MARK: Hành động
 
-    private func isActive(_ place: Place) -> Bool { engine.simulating && place.isSame(as: active) }
+    private func isActive(_ place: Place) -> Bool { engine.simulating && place.isSame(as: engine.active) }
+
+    private var currentPlace: Place {
+        if let place = engine.active { return place }
+        let point = shown ?? CLLocationCoordinate2D(latitude: 0, longitude: 0)
+        return Place(name: "Vị trí hiện tại", detail: "", latitude: point.latitude, longitude: point.longitude)
+    }
+
+    private func toggleStick() {
+        if mover.mode == .stick {
+            mover.stay()
+        } else if let point = shown {
+            mover.startStick(from: point)
+            withAnimation { camera = around(point) }
+        }
+    }
+
+    /// Bản đồ chạy theo khi di chuyển. Người dùng tự kéo bản đồ thì thôi.
+    private func follow() {
+        guard mover.mode != .idle, !camera.positionedByUser, let point = mover.position else { return }
+        withAnimation(.linear(duration: 1)) {
+            camera = .camera(MapCamera(centerCoordinate: point, distance: 2500, heading: heading))
+        }
+    }
 
     private func select(_ place: Place, move: Bool) {
         selected = place
@@ -298,9 +397,10 @@ struct MapScreen: View {
             if selected?.id == place.id {
                 selected?.name = name
                 selected?.detail = detail
-            } else if active?.id == place.id {
-                active?.name = name
-                active?.detail = detail
+            } else if var current = engine.active, current.id == place.id {
+                current.name = name
+                current.detail = detail
+                engine.relabel(current)
             }
         }
     }
@@ -311,7 +411,7 @@ struct MapScreen: View {
 
     private func goToReported() {
         withAnimation {
-            if let point = verifier.reported { camera = around(point) } else { camera = .userLocation(fallback: .automatic) }
+            if let point = shown { camera = around(point) } else { camera = .userLocation(fallback: .automatic) }
         }
     }
 

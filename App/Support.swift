@@ -1,6 +1,7 @@
 import AVFoundation
 import Foundation
 import NetworkExtension
+import UserNotifications
 
 /// Nhật ký hiển thị trong app, giúp biết đang kẹt ở bước nào.
 final class AppLog: ObservableObject {
@@ -121,6 +122,35 @@ final class LocalVPN {
     static let deviceIP = "10.7.1.1"
     static let targetIP = "10.7.0.1"
     private var busy = false
+    private var manager: NETunnelProviderManager?
+    private var beat: Timer?
+
+    /// Nạp sẵn cấu hình để tắt được VPN ngay khi app bị đóng. Gọi từ luồng chính.
+    func prepare() {
+        NETunnelProviderManager.loadAllFromPreferences { managers, _ in
+            DispatchQueue.main.async {
+                if self.manager == nil { self.manager = managers?.first }
+                self.startBeat()
+            }
+        }
+    }
+
+    /// Tắt VPN của ViTri. VPN của app khác không bị ảnh hưởng.
+    func stop() {
+        beat?.invalidate()
+        beat = nil
+        manager?.connection.stopVPNTunnel()
+    }
+
+    /// Báo cho extension biết app còn sống. Mất tín hiệu quá lâu thì extension tự tắt VPN.
+    private func startBeat() {
+        guard beat == nil else { return }
+        beat = Timer.scheduledTimer(withTimeInterval: 20, repeats: true) { [weak self] _ in
+            guard let session = self?.manager?.connection as? NETunnelProviderSession,
+                  session.status == .connected else { return }
+            try? session.sendProviderMessage(Data([1]), responseHandler: nil)
+        }
+    }
 
     /// ESign có thể đổi bundle ID của extension nên đọc trực tiếp từ gói app.
     private var providerID: String? {
@@ -141,6 +171,10 @@ final class LocalVPN {
         NETunnelProviderManager.loadAllFromPreferences { managers, error in
             if let error = error { return self.finish("VPN: không đọc được cấu hình: \(error.localizedDescription)") }
             let manager = managers?.first ?? NETunnelProviderManager()
+            DispatchQueue.main.async {
+                self.manager = manager
+                self.startBeat()
+            }
             let proto = NETunnelProviderProtocol()
             proto.providerBundleIdentifier = id
             proto.serverAddress = "ViTri (nội bộ)"
@@ -224,5 +258,43 @@ final class KeepAlive {
         data.append(contentsOf: Array("data".utf8)); u32(bytes)
         data.append(Data(count: Int(bytes)))
         return data
+    }
+}
+
+/// Vị trí đang giả lập, để đặt lại nếu app bị iOS tắt đột ngột.
+enum SavedSession {
+    private static let key = "session"
+
+    static func save(_ place: Place) {
+        UserDefaults.standard.set(try? JSONEncoder().encode(place), forKey: key)
+    }
+
+    static func clear() { UserDefaults.standard.removeObject(forKey: key) }
+
+    static var place: Place? {
+        UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(Place.self, from: $0) }
+    }
+}
+
+enum Notifier {
+    static func askPermission() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+    }
+
+    static func lost() {
+        send(id: "lost", title: "Mất kết nối giả lập",
+             body: "iPhone có thể đang báo vị trí thật. Mở ViTri để nối lại.")
+    }
+
+    static func clearLost() {
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["lost"])
+    }
+
+    static func send(id: String, title: String, body: String) {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
     }
 }
