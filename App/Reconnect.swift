@@ -6,14 +6,14 @@ import UIKit
 /// Use from the main thread.
 final class Reconnect: ObservableObject {
     static let shared = Reconnect()
-    static let shortcut = "Lochanger Reconnect"
+    /// Must match the name of the shared shortcut below, because Shortcuts finds it by name.
+    static let shortcut = "Kết nối DDI"
+    static let download = URL(string: "https://www.icloud.com/shortcuts/63e29fc87a8a431f88afae80ffa63b1c")!
 
     /// Set when Shortcuts reports that the shortcut is missing or failed.
     @Published var failed = false
-    private var lastRun = Date.distantPast
 
     func run() {
-        lastRun = Date()
         var parts = URLComponents()
         parts.scheme = "shortcuts"
         parts.host = "x-callback-url"
@@ -29,14 +29,6 @@ final class Reconnect: ObservableObject {
         UIApplication.shared.open(url) { opened in
             if !opened { self.failed = true }
         }
-    }
-
-    /// Automatic runs happen at most once a minute, so a broken shortcut cannot loop.
-    func runIfAllowed() {
-        guard UserDefaults.standard.bool(forKey: "autoReconnect"), !failed,
-              UIApplication.shared.applicationState == .active,
-              Date().timeIntervalSince(lastRun) > 60 else { return }
-        run()
     }
 
     func returned(_ url: URL) {

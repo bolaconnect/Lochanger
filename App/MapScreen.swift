@@ -39,7 +39,6 @@ struct MapScreen: View {
     @State private var statusOpen = true
     @ObservedObject private var updates = Updates.shared
     @ObservedObject private var reconnect = Reconnect.shared
-    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var plan = RoutePlan()
     @AppStorage("travel") private var travel = Travel.motorbike
     @AppStorage("mapLook") private var look = MapLook.standard
@@ -82,17 +81,11 @@ struct MapScreen: View {
                 if let real = verifier.real { withAnimation { camera = around(real) } }
             }
             .onOpenURL { reconnect.returned($0) }
-            .onChange(of: engine.blocked) { _, blocked in
-                if blocked { reconnect.runIfAllowed() }
-            }
-            .onChange(of: scenePhase) { _, phase in
-                if phase == .active, engine.blocked { reconnect.runIfAllowed() }
-            }
             .alert(L("The shortcut did not run"), isPresented: $reconnect.failed) {
-                Button(L("Open Shortcuts")) { SystemLink.shortcuts() }
+                Button(L("Get the shortcut")) { SystemLink.reconnectShortcut() }
                 Button(L("Close"), role: .cancel) {}
             } message: {
-                Text(L("Create a shortcut named \(Reconnect.shortcut) that turns cellular data off, waits 3 seconds and turns it on again."))
+                Text(L("Add the shortcut \(Reconnect.shortcut) and keep its name, then try again."))
             }
             .onChange(of: mover.ticks) { _, _ in follow() }
             .onChange(of: plan.path?.length) { _, length in

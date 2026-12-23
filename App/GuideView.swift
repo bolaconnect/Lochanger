@@ -14,6 +14,9 @@ enum SystemLink {
 
     static func shortcuts() { open("shortcuts://") }
 
+    /// Opens the shared shortcut so the user can add it.
+    static func reconnectShortcut() { UIApplication.shared.open(Reconnect.download) }
+
     private static func open(_ text: String) {
         if let url = URL(string: text) { UIApplication.shared.open(url) }
     }
@@ -52,15 +55,12 @@ struct GuideView: View {
             Section {
                 DisclosureGroup(isExpanded: $blockedOpen) {
                     text(L("This is common on cellular data. Turn cellular data off and on, or Airplane Mode on and off, and Lochanger reconnects."))
-                    text(L("To do it with one tap, create a shortcut with this exact name:"))
-                    Button { UIPasteboard.general.string = Reconnect.shortcut } label: {
-                        Label(Reconnect.shortcut, systemImage: "doc.on.doc")
+                    text(L("Add the ready-made shortcut, then tap Reconnect whenever iOS blocks the connection."))
+                    link(L("Get the shortcut"), "square.and.arrow.down", SystemLink.reconnectShortcut)
+                    NavigationLink { AutomationGuide() } label: {
+                        Label(L("Run it when Lochanger opens"), systemImage: "bolt.badge.automatic.fill")
+                            .font(.subheadline.weight(.semibold))
                     }
-                    .accessibilityHint(L("Copies the name"))
-                    step(1, L("Set Cellular Data to Off"))
-                    step(2, L("Wait 3 seconds"))
-                    step(3, L("Set Cellular Data to On"))
-                    link(L("Open Shortcuts"), "square.2.layers.3d.fill", SystemLink.shortcuts)
                 } label: { title(L("iOS blocks the connection"), "airplane") }
                 DisclosureGroup {
                     text(L("VPN does not start: your signing certificate needs the Network Extension entitlement. Without it, turn off the built-in VPN and use LocalDevVPN."))
@@ -88,15 +88,52 @@ struct GuideView: View {
 
     private func text(_ value: String) -> some View { Text(value).font(.subheadline) }
 
-    private func step(_ number: Int, _ value: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text("\(number)").font(.subheadline.weight(.bold).monospacedDigit()).foregroundStyle(Theme.fake)
-            Text(value).font(.subheadline)
-        }
-        .accessibilityElement(children: .combine)
-    }
+    private func step(_ number: Int, _ value: String) -> some View { GuideStep(number: number, text: value) }
 
     private func link(_ name: String, _ icon: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) { Label(name, systemImage: icon).font(.subheadline.weight(.semibold)) }
+    }
+}
+
+struct GuideStep: View {
+    let number: Int
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text("\(number)").font(.subheadline.weight(.bold).monospacedDigit()).foregroundStyle(Theme.fake)
+            Text(text).font(.subheadline)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// iOS does not let anyone share an automation by link, only the shortcut it runs,
+/// so the automation itself has to be added by hand once.
+struct AutomationGuide: View {
+    var body: some View {
+        List {
+            Section {
+                GuideStep(number: 1, text: L("Add the shortcut."))
+                Button(action: SystemLink.reconnectShortcut) {
+                    Label(L("Get the shortcut"), systemImage: "square.and.arrow.down")
+                }
+                GuideStep(number: 2, text: L("In Shortcuts, open Automation, tap + and choose App."))
+                Button(action: SystemLink.shortcuts) {
+                    Label(L("Open Shortcuts"), systemImage: "square.2.layers.3d.fill")
+                }
+                GuideStep(number: 3, text: L("Choose Lochanger, Is Opened and Run Immediately, then tap Next."))
+                GuideStep(number: 4, text: L("Choose \(Reconnect.shortcut)."))
+            } footer: {
+                Text(L("iOS cannot share automations by link, so this part is done by hand once."))
+            }
+            Section {
+                Text(L("It runs every time you open Lochanger, so cellular data drops for a few seconds. Lochanger connects during that moment."))
+                Text(L("If the shortcut contains Open Lochanger, remove that step so it does not start itself again."))
+            }
+            .font(.subheadline)
+        }
+        .navigationTitle(L("Automation"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

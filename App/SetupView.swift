@@ -8,7 +8,6 @@ struct SetupView: View {
     /// Closes the whole sheet. Defaults to dismissing this screen.
     var close: (() -> Void)?
     @AppStorage("ownVPN") private var ownVPN = true
-    @AppStorage("autoReconnect") private var autoReconnect = false
     @State private var importing = false
     @State private var importError: String?
     @Environment(\.dismiss) private var dismiss
@@ -46,20 +45,20 @@ struct SetupView: View {
                     if engine.blocked { Text(L("Turn Airplane Mode on for a few seconds, then off. Lochanger reconnects by itself.")) }
                 }
                 Section {
-                    Toggle(L("Reconnect automatically"), isOn: $autoReconnect)
-                    Button(L("Test the shortcut")) {
+                    Button(action: SystemLink.reconnectShortcut) {
+                        Label(L("Get the shortcut"), systemImage: "square.and.arrow.down")
+                    }
+                    Button {
                         if let close = close { close() } else { dismiss() }
                         Reconnect.shared.run()
+                    } label: { Label(L("Test the shortcut"), systemImage: "play.fill") }
+                    NavigationLink { AutomationGuide() } label: {
+                        Label(L("Run it when Lochanger opens"), systemImage: "bolt.badge.automatic.fill")
                     }
                 } header: {
                     Text(L("Reconnect shortcut"))
                 } footer: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(L("In the Shortcuts app, create a shortcut with this exact name:"))
-                        Text(Reconnect.shortcut).font(.footnote.weight(.semibold)).textSelection(.enabled)
-                        Text(L("Add: Set Cellular Data off, Wait 3 seconds, Set Cellular Data on. Use Airplane Mode instead if that works better for you."))
-                        Text(L("Automatic runs switch to Shortcuts and back, only while Lochanger is on screen."))
-                    }
+                    Text(L("Keep the name \(Reconnect.shortcut), because Lochanger finds the shortcut by name."))
                 }
                 Section {
                     Toggle(L("Use Lochanger's built-in VPN"), isOn: $ownVPN)
