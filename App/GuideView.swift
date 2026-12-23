@@ -55,10 +55,10 @@ struct GuideView: View {
             Section {
                 DisclosureGroup(isExpanded: $blockedOpen) {
                     text(L("This is common on cellular data. Turn cellular data off and on, or Airplane Mode on and off, and Lochanger reconnects."))
-                    text(L("Add the ready-made shortcut, then tap Reconnect whenever iOS blocks the connection."))
+                    text(L("Add the ready-made shortcut. It reconnects by itself each time you open Lochanger."))
                     link(L("Get the shortcut"), "square.and.arrow.down", SystemLink.reconnectShortcut)
                     NavigationLink { AutomationGuide() } label: {
-                        Label(L("Run it when Lochanger opens"), systemImage: "bolt.badge.automatic.fill")
+                        Label(L("How it works"), systemImage: "bolt.badge.automatic.fill")
                             .font(.subheadline.weight(.semibold))
                     }
                 } label: { title(L("iOS blocks the connection"), "airplane") }
@@ -108,32 +108,29 @@ struct GuideStep: View {
     }
 }
 
-/// iOS does not let anyone share an automation by link, only the shortcut it runs,
-/// so the automation itself has to be added by hand once.
+/// The shared shortcut carries its own trigger: it runs whenever Lochanger is opened.
 struct AutomationGuide: View {
     var body: some View {
         List {
             Section {
-                GuideStep(number: 1, text: L("Add the shortcut."))
+                GuideStep(number: 1, text: L("Get the shortcut and add it. It already runs by itself when Lochanger opens."))
                 Button(action: SystemLink.reconnectShortcut) {
                     Label(L("Get the shortcut"), systemImage: "square.and.arrow.down")
                 }
-                GuideStep(number: 2, text: L("In Shortcuts, open Automation, tap + and choose App."))
+                GuideStep(number: 2, text: L("Open the shortcut once and check that the first line names Lochanger and Is Opened. If the app is missing, choose Lochanger again."))
                 Button(action: SystemLink.shortcuts) {
                     Label(L("Open Shortcuts"), systemImage: "square.2.layers.3d.fill")
                 }
-                GuideStep(number: 3, text: L("Choose Lochanger, Is Opened and Run Immediately, then tap Next."))
-                GuideStep(number: 4, text: L("Choose \(Reconnect.shortcut)."))
-            } footer: {
-                Text(L("iOS cannot share automations by link, so this part is done by hand once."))
+                GuideStep(number: 3, text: L("If iOS asks, let it run immediately, without confirmation."))
+                GuideStep(number: 4, text: L("Open Lochanger and wait about 5 seconds until the status shows Ready."))
             }
             Section {
-                Text(L("It runs every time you open Lochanger, so cellular data drops for a few seconds. Lochanger connects during that moment."))
-                Text(L("If the shortcut contains Open Lochanger, remove that step so it does not start itself again."))
+                Text(L("It runs every time you open Lochanger, so cellular data drops for about 2 seconds. Lochanger connects during that moment."))
+                Text(L("To stop this, delete the shortcut or its first line."))
             }
             .font(.subheadline)
         }
-        .navigationTitle(L("Automation"))
+        .navigationTitle(L("Automatic reconnect"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }

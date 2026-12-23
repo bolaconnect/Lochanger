@@ -53,12 +53,12 @@ struct SetupView: View {
                         Reconnect.shared.run()
                     } label: { Label(L("Test the shortcut"), systemImage: "play.fill") }
                     NavigationLink { AutomationGuide() } label: {
-                        Label(L("Run it when Lochanger opens"), systemImage: "bolt.badge.automatic.fill")
+                        Label(L("How it works"), systemImage: "bolt.badge.automatic.fill")
                     }
                 } header: {
-                    Text(L("Reconnect shortcut"))
+                    Text(L("Automatic reconnect"))
                 } footer: {
-                    Text(L("Keep the name \(Reconnect.shortcut), because Lochanger finds the shortcut by name."))
+                    Text(L("Runs each time you open Lochanger. Keep the name \(Reconnect.shortcut) so the Reconnect button can find it too."))
                 }
                 Section {
                     Toggle(L("Use Lochanger's built-in VPN"), isOn: $ownVPN)

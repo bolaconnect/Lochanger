@@ -1,7 +1,6 @@
 ## 0.6.1
 
-- Add the reconnect shortcut from a link instead of building it yourself
-- Guide for running it automatically when Lochanger opens, without switching apps. This replaces the old automatic mode
+- Add a ready-made shortcut from a link. It reconnects by itself when you open Lochanger, without switching apps, and replaces the old automatic mode
 - The project moved to github.com/bolaconnect/Lochanger
 
 ## 0.6.0
