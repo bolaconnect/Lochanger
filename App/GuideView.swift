@@ -5,10 +5,10 @@ enum SystemLink {
     /// This app's page in Settings: language, Local Network, Location and Notifications.
     static func app() { open(UIApplication.openSettingsURLString) }
 
-    /// Tries to open Developer Mode directly. The address is not documented by Apple,
-    /// so fall back to this app's page when iOS refuses it.
-    static func developerMode() {
-        guard let url = URL(string: "App-prefs:root=Privacy&path=DEVELOPER_MODE") else { return app() }
+    /// Opens the Settings app. iOS has no public address for the Developer Mode page
+    /// and ignores the known private one, so the guide explains how to get there.
+    static func settings() {
+        guard let url = URL(string: "App-prefs:") else { return app() }
         UIApplication.shared.open(url) { if !$0 { app() } }
     }
 
@@ -35,7 +35,8 @@ struct GuideView: View {
                     link(L("Open Lochanger's permissions"), "hand.raised.fill", SystemLink.app)
                     step(2, L("In Lochanger, open Settings > Connection and tap Pair on this iPhone."))
                     step(3, L("In iPhone Settings, go to Privacy & Security > Developer Mode and pair with Lochanger."))
-                    link(L("Open Developer Mode"), "hammer.fill", SystemLink.developerMode)
+                    link(L("Open the Settings app"), "gear", SystemLink.settings)
+                    text(L("If Settings opens on another page, go back to the main list and search for Developer Mode."))
                     step(4, L("Come back and allow the VPN. When the status shows Ready, you can set a location."))
                 } label: { title(L("First setup"), "checklist") }
             } footer: {

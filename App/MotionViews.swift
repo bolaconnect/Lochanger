@@ -1,13 +1,20 @@
 import CoreLocation
 import SwiftUI
 
+extension Binding where Value == Double {
+    /// Rounds to whole numbers. The slider's own step option draws a tick for each of the 120 values.
+    var whole: Binding<Double> {
+        Binding(get: { wrappedValue }, set: { wrappedValue = $0.rounded() })
+    }
+}
+
 struct SpeedSlider: View {
     @Binding var speed: Double
 
     var body: some View {
         HStack(spacing: 12) {
             Text(L("Speed")).font(.subheadline)
-            Slider(value: $speed, in: 1...120, step: 1) { Text(L("Speed")) }
+            Slider(value: $speed.whole, in: 1...120) { Text(L("Speed")) }
             Text("\(Int(speed)) km/h").font(.subheadline.weight(.semibold).monospacedDigit())
                 .frame(width: 72, alignment: .trailing)
         }
@@ -105,7 +112,7 @@ struct MovePanel: View {
                 HStack(spacing: 20) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("\(Int(mover.speed)) km/h").font(.title2.weight(.bold).monospacedDigit())
-                        Slider(value: $mover.speed, in: 1...120, step: 1) { Text(L("Speed")) }
+                        Slider(value: $mover.speed.whole, in: 1...120) { Text(L("Speed")) }
                         Text(L("Drag the joystick to move. Up follows the top of the map."))
                             .font(.footnote).foregroundStyle(Theme.soft)
                             .fixedSize(horizontal: false, vertical: true)
@@ -120,7 +127,7 @@ struct MovePanel: View {
                 Button(L("Stay here")) { mover.stay() }.buttonStyle(PrimaryButton())
             }
             Button(L("Use real GPS")) { Control.real() }
-                .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.real)
+                .font(.subheadline.weight(.semibold)).foregroundStyle(Color.primary)
                 .frame(maxWidth: .infinity, minHeight: 32)
         }
     }

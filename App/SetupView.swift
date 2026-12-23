@@ -20,9 +20,11 @@ struct SetupView: View {
                          detail: pairer.paired ? L("This iPhone trusts Lochanger") : L("You only do this once"))
                     if pairer.running {
                         guide
-                        Button(action: SystemLink.developerMode) {
-                            Label(L("Open Developer Mode"), systemImage: "hammer.fill")
+                        Button(action: SystemLink.settings) {
+                            Label(L("Open the Settings app"), systemImage: "gear")
                         }
+                        Text(L("If Settings opens on another page, go back to the main list and search for Developer Mode."))
+                            .font(.footnote).foregroundStyle(.secondary)
                         Button(L("Cancel pairing"), role: .destructive) { pairer.cancel() }
                     } else {
                         Button(pairer.paired ? L("Pair again") : L("Pair on this iPhone")) {

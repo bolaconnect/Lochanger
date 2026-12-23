@@ -202,7 +202,6 @@
 "Open Lochanger's permissions" = "Open Lochanger's permissions";
 "In Lochanger, open Settings > Connection and tap Pair on this iPhone." = "In Lochanger, open Settings > Connection and tap Pair on this iPhone.";
 "In iPhone Settings, go to Privacy & Security > Developer Mode and pair with Lochanger." = "In iPhone Settings, go to Privacy & Security > Developer Mode and pair with Lochanger.";
-"Open Developer Mode" = "Open Developer Mode";
 "Come back and allow the VPN. When the status shows Ready, you can set a location." = "Come back and allow the VPN. When the status shows Ready, you can set a location.";
 "First setup" = "First setup";
 "This iPhone is already paired." = "This iPhone is already paired.";
@@ -240,3 +239,5 @@
 "Add the ready-made shortcut. It reconnects by itself each time you open Lochanger." = "Add the ready-made shortcut. It reconnects by itself each time you open Lochanger.";
 "Runs each time you open Lochanger. Keep the name %@ so the Reconnect button can find it too." = "Runs each time you open Lochanger. Keep the name %@ so the Reconnect button can find it too.";
 "Connection lost: %@" = "Connection lost: %@";
+"Open the Settings app" = "Open the Settings app";
+"If Settings opens on another page, go back to the main list and search for Developer Mode." = "If Settings opens on another page, go back to the main list and search for Developer Mode.";

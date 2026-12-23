@@ -202,7 +202,6 @@
 "Open Lochanger's permissions" = "Mở quyền của Lochanger";
 "In Lochanger, open Settings > Connection and tap Pair on this iPhone." = "Trong Lochanger, mở Cài đặt > Kết nối rồi bấm Ghép đôi trên máy này.";
 "In iPhone Settings, go to Privacy & Security > Developer Mode and pair with Lochanger." = "Trong Cài đặt của iPhone, vào Quyền riêng tư & Bảo mật > Chế độ nhà phát triển rồi ghép đôi với Lochanger.";
-"Open Developer Mode" = "Mở Chế độ nhà phát triển";
 "Come back and allow the VPN. When the status shows Ready, you can set a location." = "Quay lại app và cho phép VPN. Khi trạng thái là Sẵn sàng thì đặt được vị trí.";
 "First setup" = "Thiết lập lần đầu";
 "This iPhone is already paired." = "iPhone này đã ghép đôi.";
@@ -240,3 +239,5 @@
 "Add the ready-made shortcut. It reconnects by itself each time you open Lochanger." = "Thêm phím tắt làm sẵn. Nó tự nối lại mỗi lần bạn mở Lochanger.";
 "Runs each time you open Lochanger. Keep the name %@ so the Reconnect button can find it too." = "Chạy mỗi lần bạn mở Lochanger. Giữ nguyên tên %@ để nút Nối lại cũng tìm được nó.";
 "Connection lost: %@" = "Mất kết nối: %@";
+"Open the Settings app" = "Mở app Cài đặt";
+"If Settings opens on another page, go back to the main list and search for Developer Mode." = "Nếu Cài đặt mở ra trang khác, quay về danh sách chính rồi tìm Chế độ nhà phát triển.";
