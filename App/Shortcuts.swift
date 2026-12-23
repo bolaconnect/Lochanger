@@ -1,7 +1,7 @@
 import AppIntents
 
 struct PlaceEntity: AppEntity {
-    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Địa điểm yêu thích"
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Favorite place"
     static var defaultQuery = PlaceQuery()
 
     let id: UUID
@@ -34,20 +34,20 @@ enum ShortcutError: Error, CustomLocalizedStringResourceConvertible {
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
-        case .notPaired: return "Mở ViTri và ghép đôi trước."
-        case .missing: return "Địa điểm này không còn trong yêu thích."
+        case .notPaired: return "Open ViTri and pair first."
+        case .missing: return "This place is no longer in your favorites."
         }
     }
 }
 
 struct SetPlaceIntent: AppIntent {
-    static var title: LocalizedStringResource = "Đặt vị trí"
-    static var description = IntentDescription("Giả lập GPS tại một địa điểm yêu thích.")
+    static var title: LocalizedStringResource = "Set location"
+    static var description = IntentDescription("Simulates GPS at a favorite place.")
     static var openAppWhenRun = true
 
-    @Parameter(title: "Địa điểm") var place: PlaceEntity
+    @Parameter(title: "Place") var place: PlaceEntity
 
-    static var parameterSummary: some ParameterSummary { Summary("Đặt vị trí tại \(\.$place)") }
+    static var parameterSummary: some ParameterSummary { Summary("Set location to \(\.$place)") }
 
     @MainActor func perform() async throws -> some IntentResult {
         guard Files.hasPairing else { throw ShortcutError.notPaired }
@@ -58,8 +58,8 @@ struct SetPlaceIntent: AppIntent {
 }
 
 struct RealLocationIntent: AppIntent {
-    static var title: LocalizedStringResource = "Về GPS thật"
-    static var description = IntentDescription("Dừng giả lập và trả lại GPS thật.")
+    static var title: LocalizedStringResource = "Use real GPS"
+    static var description = IntentDescription("Stops simulating and restores real GPS.")
     static var openAppWhenRun = true
 
     @MainActor func perform() async throws -> some IntentResult {
@@ -70,9 +70,9 @@ struct RealLocationIntent: AppIntent {
 
 struct ViTriShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
-        AppShortcut(intent: SetPlaceIntent(), phrases: ["Đặt vị trí bằng \(.applicationName)"],
-                    shortTitle: "Đặt vị trí", systemImageName: "mappin.and.ellipse")
-        AppShortcut(intent: RealLocationIntent(), phrases: ["Về GPS thật bằng \(.applicationName)"],
-                    shortTitle: "Về GPS thật", systemImageName: "location.fill")
+        AppShortcut(intent: SetPlaceIntent(), phrases: ["Set location with \(.applicationName)"],
+                    shortTitle: "Set location", systemImageName: "mappin.and.ellipse")
+        AppShortcut(intent: RealLocationIntent(), phrases: ["Use real GPS with \(.applicationName)"],
+                    shortTitle: "Use real GPS", systemImageName: "location.fill")
     }
 }

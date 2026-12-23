@@ -9,11 +9,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         return true
     }
 
-    /// Chạy khi vuốt tắt app trong đa nhiệm: trả GPS thật và tắt VPN.
+    /// Runs when the app is swiped away: restores real GPS and stops the VPN.
     func applicationWillTerminate(_ application: UIApplication) {
         SavedSession.clear()
         LocalVPN.shared.stop()
-        // Chờ một chút để lệnh tắt VPN kịp tới hệ thống.
+        // Give the system a moment to receive the stop request.
         Thread.sleep(forTimeInterval: 0.6)
     }
 }

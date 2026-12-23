@@ -12,13 +12,13 @@ struct TimerSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Tự về GPS thật") {
+                Section(L("Return to real GPS")) {
                     if let end = automation.stopAt {
-                        Text("Sẽ dừng lúc \(end.formatted(date: .omitted, time: .shortened))")
-                        Button("Bỏ hẹn", role: .destructive) { automation.stopAt = nil }
+                        Text(L("Will stop at \(end.formatted(date: .omitted, time: .shortened))"))
+                        Button(L("Cancel timer"), role: .destructive) { automation.stopAt = nil }
                     } else {
                         ForEach([15, 30, 60, 120], id: \.self) { minutes in
-                            Button(minutes < 60 ? "Sau \(minutes) phút" : "Sau \(minutes / 60) giờ") {
+                            Button(minutes < 60 ? L("In \(minutes) minutes") : L("In \(minutes / 60) hr")) {
                                 automation.stopAt = Date().addingTimeInterval(Double(minutes) * 60)
                             }
                             .disabled(!engine.simulating)
@@ -30,37 +30,37 @@ struct TimerSheet: View {
                         Toggle(isOn: Binding(get: { item.enabled }, set: { _ in automation.toggle(item) })) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.timeText).font(.title3.weight(.semibold).monospacedDigit())
-                                Text(item.place?.name ?? "Về GPS thật").font(.footnote).foregroundStyle(.secondary)
+                                Text(item.place?.name ?? L("Use real GPS")).font(.footnote).foregroundStyle(.secondary)
                             }
                         }
                     }
                     .onDelete { automation.remove(at: $0) }
-                    DatePicker("Lúc", selection: $time, displayedComponents: .hourAndMinute)
-                    Picker("Chuyển tới", selection: $placeID) {
-                        Text("GPS thật").tag(UUID?.none)
+                    DatePicker(L("At"), selection: $time, displayedComponents: .hourAndMinute)
+                    Picker(L("Switch to"), selection: $placeID) {
+                        Text(L("Real GPS")).tag(UUID?.none)
                         ForEach(store.favorites) { Text($0.name).tag(UUID?.some($0.id)) }
                     }
-                    Button("Thêm lịch") {
+                    Button(L("Add schedule")) {
                         let parts = Calendar.current.dateComponents([.hour, .minute], from: time)
                         automation.add(minute: (parts.hour ?? 0) * 60 + (parts.minute ?? 0),
                                        place: store.favorites.first { $0.id == placeID })
                     }
                 } header: {
-                    Text("Lịch hằng ngày")
+                    Text(L("Daily schedule"))
                 } footer: {
-                    Text("Lịch chỉ chạy khi ViTri đang kết nối. Nếu app đã bị tắt, lịch sẽ bỏ qua.")
+                    Text(L("Schedules run only while ViTri is connected. If the app is closed, they are skipped."))
                 }
             }
-            .navigationTitle("Hẹn giờ")
+            .navigationTitle(L("Timer"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Done")) { dismiss() } } }
         }
     }
 }
 
 struct DataSheet: View {
     @ObservedObject var plan: RoutePlan
-    /// Tuyến đang đi hoặc đang xem, nếu có.
+    /// The route being travelled or previewed, if any.
     let path: Path?
     @ObservedObject private var store = PlaceStore.shared
     @State private var importing = false
@@ -71,29 +71,29 @@ struct DataSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Tuyến đường") {
-                    Button("Mở file GPX") {
+                Section(L("Route")) {
+                    Button(L("Open GPX file")) {
                         wantsRoute = true
                         importing = true
                     }
                     if let path = path, path.points.count > 1, let file = write(GPX.write(path), "ViTri.gpx") {
-                        ShareLink("Xuất tuyến hiện tại", item: file)
+                        ShareLink(L("Export current route"), item: file)
                     }
                 }
-                Section("Yêu thích") {
-                    if !store.favorites.isEmpty, let data = store.backup(), let file = write(data, "ViTri-yeu-thich.json") {
-                        ShareLink("Sao lưu \(store.favorites.count) địa điểm", item: file)
+                Section(L("Favorites")) {
+                    if !store.favorites.isEmpty, let data = store.backup(), let file = write(data, "ViTri-favorites.json") {
+                        ShareLink(L("Back up favorites (\(store.favorites.count))"), item: file)
                     }
-                    Button("Khôi phục từ file sao lưu") {
+                    Button(L("Restore from backup")) {
                         wantsRoute = false
                         importing = true
                     }
                 }
                 if let message = message { Text(message).font(.subheadline) }
             }
-            .navigationTitle("Dữ liệu")
+            .navigationTitle(L("Data"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Done")) { dismiss() } } }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.item]) { read($0) }
         }
     }
@@ -107,16 +107,17 @@ struct DataSheet: View {
             if wantsRoute {
                 let points = GPX.read(data)
                 guard points.count > 1 else {
-                    message = "File này không có tuyến đường nào. Chọn file GPX khác."
+                    message = L("This file has no route. Choose another GPX file.")
                     return
                 }
                 plan.use(points: points, name: url.deletingPathExtension().lastPathComponent)
                 dismiss()
             } else {
-                message = "Đã thêm \(try store.restore(data)) địa điểm."
+                let added = try store.restore(data)
+                message = L("Favorites added: \(added)")
             }
         } catch {
-            message = wantsRoute ? "Không mở được file này." : "File này không phải bản sao lưu của ViTri."
+            message = wantsRoute ? L("Could not open this file.") : L("This file is not a ViTri backup.")
         }
     }
 

@@ -9,10 +9,10 @@ enum Travel: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .walk: return "Đi bộ"
-        case .bike: return "Xe đạp"
-        case .motorbike: return "Xe máy"
-        case .car: return "Ô tô"
+        case .walk: return L("Walk")
+        case .bike: return L("Bicycle")
+        case .motorbike: return L("Motorbike")
+        case .car: return L("Car")
         }
     }
 
@@ -42,14 +42,14 @@ enum Ending: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .stop: return "Dừng lại"
-        case .back: return "Quay đầu"
-        case .loop: return "Đi lại từ đầu"
+        case .stop: return L("Stop")
+        case .back: return L("Turn back")
+        case .loop: return L("Start over")
         }
     }
 }
 
-/// Đường đi gồm nhiều điểm, tra được vị trí theo quãng đường đã đi.
+/// A path of points that gives the position at any travelled distance.
 struct Path {
     let points: [CLLocationCoordinate2D]
     private let marks: [Double]
@@ -88,7 +88,7 @@ struct Path {
             .distance(from: CLLocation(latitude: b.latitude, longitude: b.longitude))
     }
 
-    /// bearing tính bằng radian, 0 là hướng bắc, tăng theo chiều kim đồng hồ.
+    /// bearing is in radians, 0 is north, increasing clockwise.
     static func step(from a: CLLocationCoordinate2D, bearing: Double, meters: Double) -> CLLocationCoordinate2D {
         let latitude = min(85, max(-85, a.latitude + meters * cos(bearing) / 111_320))
         let scale = 111_320 * max(0.01, cos(a.latitude * .pi / 180))
@@ -99,7 +99,7 @@ struct Path {
     }
 }
 
-/// Cập nhật vị trí mỗi giây theo tuyến đường hoặc joystick. Dùng từ luồng chính.
+/// Updates the position every second from a route or the joystick. Use from the main thread.
 final class Mover: ObservableObject {
     static let shared = Mover()
     enum Mode { case idle, route, stick }
@@ -112,7 +112,7 @@ final class Mover: ObservableObject {
     @Published var paused = false
     @Published var speed: Double = Travel.walk.speed
 
-    /// Hướng (radian, theo bản đồ) và độ đẩy 0...1 của joystick.
+    /// Joystick direction (radians) and strength from 0 to 1.
     var push: (bearing: Double, strength: Double) = (0, 0)
 
     private var ending = Ending.stop
@@ -136,7 +136,7 @@ final class Mover: ObservableObject {
         travelled = 0
         position = start
         mode = .route
-        engine.simulate(Place(name: "Đang đi tới \(destination.name)", detail: destination.detail,
+        engine.simulate(Place(name: L("Going to \(destination.name)"), detail: destination.detail,
                               latitude: start.latitude, longitude: start.longitude))
         run()
     }
@@ -145,18 +145,18 @@ final class Mover: ObservableObject {
         halt()
         position = start
         mode = .stick
-        engine.simulate(Place(name: "Đi tự do", detail: "", latitude: start.latitude, longitude: start.longitude))
+        engine.simulate(Place(name: L("Free movement"), detail: "", latitude: start.latitude, longitude: start.longitude))
         run()
     }
 
-    /// Dừng di chuyển và đứng yên tại chỗ.
+    /// Stops moving and stays in place.
     func stay() {
         guard mode != .idle, let point = position else { return }
         halt()
-        settle(Place(name: "Đang đứng tại đây", detail: "", latitude: point.latitude, longitude: point.longitude))
+        settle(Place(name: L("Standing here"), detail: "", latitude: point.latitude, longitude: point.longitude))
     }
 
-    /// Bỏ di chuyển mà không đụng tới vị trí đang giả lập.
+    /// Ends movement without touching the simulated location.
     func halt() {
         timer?.invalidate()
         timer = nil
@@ -190,11 +190,11 @@ final class Mover: ObservableObject {
 
     private func tick() {
         let now = Date()
-        // App bị tạm dừng lâu thì không nhảy cóc một quãng dài.
+        // Avoid a long jump after the app was suspended.
         let elapsed = min(3, now.timeIntervalSince(last))
         last = now
         guard engine.simulating else { return halt() }
-        // Mất kết nối thì đứng chờ tại chỗ.
+        // Wait in place while disconnected.
         guard !paused, engine.phase == .connected else { return }
         let meters = speed / 3.6 * elapsed
         switch mode {
@@ -231,16 +231,16 @@ final class Mover: ObservableObject {
 
     private func arrive() {
         guard let end = path.points.last else { return halt() }
-        let name = destination?.name ?? "Điểm cuối"
+        let name = destination?.name ?? L("End point")
         let place = Place(name: name, detail: destination?.detail ?? "", latitude: end.latitude, longitude: end.longitude)
         halt()
         engine.move(to: end)
         engine.relabel(place)
-        Notifier.send(id: "arrived", title: "Đã tới nơi", body: name)
+        Notifier.send(id: "arrived", title: L("Arrived"), body: name)
     }
 }
 
-/// Chuẩn bị tuyến đường trước khi đi.
+/// Prepares a route before travelling.
 final class RoutePlan: ObservableObject {
     @Published var from: Place?
     @Published var to: Place?
@@ -262,7 +262,7 @@ final class RoutePlan: ObservableObject {
     func use(points: [CLLocationCoordinate2D], name: String) {
         guard let start = points.first, let end = points.last else { return }
         request?.cancel()
-        from = Place(name: "Điểm đầu của \(name)", detail: "", latitude: start.latitude, longitude: start.longitude)
+        from = Place(name: L("Start of \(name)"), detail: "", latitude: start.latitude, longitude: start.longitude)
         to = Place(name: name, detail: "", latitude: end.latitude, longitude: end.longitude)
         path = Path(points)
         imported = true
@@ -297,7 +297,7 @@ final class RoutePlan: ObservableObject {
                 guard let self = self, self.request === directions else { return }
                 self.loading = false
                 guard let line = response?.routes.first?.polyline, line.pointCount > 1 else {
-                    self.message = "Apple Maps không tìm được đường giữa hai nơi này."
+                    self.message = L("Apple Maps found no route between these places.")
                     return
                 }
                 var points = [CLLocationCoordinate2D](repeating: kCLLocationCoordinate2DInvalid, count: line.pointCount)
@@ -320,7 +320,7 @@ enum GPX {
         let parser = XMLParser(data: data)
         parser.delegate = reader
         parser.parse()
-        // Ưu tiên đường đã ghi, rồi tới tuyến, cuối cùng là các điểm rời.
+        // Prefer recorded tracks, then routes, then loose waypoints.
         return [reader.track, reader.route, reader.points].first { $0.count > 1 } ?? []
     }
 

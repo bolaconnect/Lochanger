@@ -9,10 +9,10 @@ enum PlaceGroup: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .home: return "Nhà"
-        case .work: return "Công việc"
-        case .travel: return "Du lịch"
-        case .other: return "Khác"
+        case .home: return L("Home")
+        case .work: return L("Work")
+        case .travel: return L("Travel")
+        case .other: return L("Other")
         }
     }
 
@@ -86,7 +86,7 @@ final class PlaceStore: ObservableObject {
         return try? encoder.encode(favorites)
     }
 
-    /// Gộp file sao lưu vào danh sách hiện có, bỏ qua nơi đã lưu. Trả về số nơi được thêm.
+    /// Merges a backup into the current list, skipping saved places. Returns how many were added.
     func restore(_ data: Data) throws -> Int {
         let incoming = try JSONDecoder().decode([Place].self, from: data)
             .filter { CLLocationCoordinate2DIsValid($0.coordinate) }
@@ -130,7 +130,7 @@ enum Geo {
     static func describe(_ coordinate: CLLocationCoordinate2D, done: @escaping (String, String) -> Void) {
         geocoder.cancelGeocode()
         let location = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
-        geocoder.reverseGeocodeLocation(location, preferredLocale: Locale(identifier: "vi_VN")) { marks, _ in
+        geocoder.reverseGeocodeLocation(location, preferredLocale: .current) { marks, _ in
             guard let mark = marks?.first else { return }
             let name = mark.name ?? mark.locality ?? mark.country ?? ""
             var parts: [String] = []
@@ -145,17 +145,17 @@ enum Geo {
     static func distanceText(_ a: CLLocationCoordinate2D, _ b: CLLocationCoordinate2D) -> String {
         let meters = CLLocation(latitude: a.latitude, longitude: a.longitude)
             .distance(from: CLLocation(latitude: b.latitude, longitude: b.longitude))
-        let vi = Locale(identifier: "vi_VN")
-        if meters < 1000 { return String(format: "%.0f m", locale: vi, meters) }
-        if meters < 100_000 { return String(format: "%.1f km", locale: vi, meters / 1000) }
+        let locale = Locale.current
+        if meters < 1000 { return String(format: "%.0f m", locale: locale, meters) }
+        if meters < 100_000 { return String(format: "%.1f km", locale: locale, meters / 1000) }
         let whole = NumberFormatter()
-        whole.locale = vi
+        whole.locale = locale
         whole.numberStyle = .decimal
         whole.maximumFractionDigits = 0
         return (whole.string(from: NSNumber(value: meters / 1000)) ?? "") + " km"
     }
 
-    /// Nhận "21.0285, 105.8542" hoặc link Google Maps có dạng ...@21.0285,105.8542...
+    /// Accepts "21.0285, 105.8542" or a Google Maps link containing ...@21.0285,105.8542...
     static func parse(_ text: String) -> CLLocationCoordinate2D? {
         let number = "(-?\\d{1,3}(?:\\.\\d+)?)"
         let patterns = ["^\\s*\(number)\\s*[,\\s]\\s*\(number)\\s*$", "@\(number),\(number)"]
@@ -171,7 +171,7 @@ enum Geo {
     }
 }
 
-/// Gợi ý địa điểm của Apple Maps khi đang gõ.
+/// Apple Maps suggestions while typing.
 final class PlaceSearch: NSObject, ObservableObject, MKLocalSearchCompleterDelegate {
     @Published private(set) var results: [MKLocalSearchCompletion] = []
     @Published private(set) var message: String?
@@ -195,19 +195,19 @@ final class PlaceSearch: NSObject, ObservableObject, MKLocalSearchCompleterDeleg
 
     func completerDidUpdateResults(_ completer: MKLocalSearchCompleter) {
         results = completer.results
-        message = results.isEmpty ? "Không thấy địa điểm nào. Thử tên khác hoặc nhập tọa độ." : nil
+        message = results.isEmpty ? L("No places found. Try another name or enter coordinates.") : nil
     }
 
     func completer(_ completer: MKLocalSearchCompleter, didFailWithError error: Error) {
         results = []
-        message = "Chưa tìm được. Kiểm tra kết nối Internet rồi gõ lại."
+        message = L("Search failed. Check your Internet connection and type again.")
     }
 
     func resolve(_ completion: MKLocalSearchCompletion, done: @escaping (Place) -> Void) {
         MKLocalSearch(request: MKLocalSearch.Request(completion: completion)).start { response, _ in
             DispatchQueue.main.async {
                 guard let item = response?.mapItems.first else {
-                    self.message = "Không mở được địa điểm này. Chọn địa điểm khác."
+                    self.message = L("Could not open this place. Choose another one.")
                     return
                 }
                 let point = item.placemark.coordinate

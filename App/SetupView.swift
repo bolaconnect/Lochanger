@@ -13,41 +13,41 @@ struct SetupView: View {
         NavigationStack {
             List {
                 Section {
-                    step(done: pairer.paired, busy: pairer.running, title: "Ghép đôi",
-                         detail: pairer.paired ? "iPhone đã tin cậy ViTri" : "Chỉ cần làm một lần")
+                    step(done: pairer.paired, busy: pairer.running, title: L("Pairing"),
+                         detail: pairer.paired ? L("This iPhone trusts ViTri") : L("You only do this once"))
                     if pairer.running {
                         guide
-                        Button("Hủy ghép đôi", role: .destructive) { pairer.cancel() }
+                        Button(L("Cancel pairing"), role: .destructive) { pairer.cancel() }
                     } else {
-                        Button(pairer.paired ? "Ghép đôi lại" : "Ghép đôi trên máy này") {
+                        Button(pairer.paired ? L("Pair again") : L("Pair on this iPhone")) {
                             engine.disconnect()
                             pairer.start()
                         }
-                        Button("Nhập pairing file có sẵn") { importing = true }
+                        Button(L("Import a pairing file")) { importing = true }
                     }
                     if let importError = importError { Text(importError).font(.footnote).foregroundStyle(.red) }
                 }
                 Section {
-                    step(done: engine.phase == .connected, busy: engine.phase == .connecting, title: "Kết nối",
+                    step(done: engine.phase == .connected, busy: engine.phase == .connecting, title: L("Connection"),
                          detail: engine.detail)
                     if engine.phase == .off {
-                        Button("Kết nối") { engine.connect() }.disabled(!pairer.paired)
+                        Button(L("Connect")) { engine.connect() }.disabled(!pairer.paired)
                     } else {
-                        Button("Ngắt kết nối", role: .destructive) { engine.disconnect() }
+                        Button(L("Disconnect"), role: .destructive) { engine.disconnect() }
                     }
                 } footer: {
-                    if engine.blocked { Text("Bật chế độ máy bay vài giây rồi tắt. ViTri tự nối lại.") }
+                    if engine.blocked { Text(L("Turn Airplane Mode on for a few seconds, then off. ViTri reconnects by itself.")) }
                 }
                 Section {
-                    Toggle("Dùng VPN có sẵn trong ViTri", isOn: $ownVPN)
-                    NavigationLink("Nhật ký kết nối") { LogView() }
+                    Toggle(L("Use ViTri's built-in VPN"), isOn: $ownVPN)
+                    NavigationLink(L("Connection log")) { LogView() }
                 } footer: {
-                    Text("Tắt VPN này nếu bạn muốn dùng LocalDevVPN.")
+                    Text(L("Turn this off if you want to use LocalDevVPN."))
                 }
             }
-            .navigationTitle("Kết nối")
+            .navigationTitle(L("Connection"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Done")) { dismiss() } } }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.item]) { result in
                 do {
                     try Files.importPairing(from: result.get())
@@ -62,10 +62,10 @@ struct SetupView: View {
 
     private var guide: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("1. Giữ Wi-Fi bật và mở app Cài đặt.")
-            Text("2. Vào Quyền riêng tư & Bảo mật, rồi Chế độ nhà phát triển.")
-            Text("3. Chọn ghép đôi với ViTri rồi quay lại đây.")
-            if let pin = pairer.pin { Text("Nếu được hỏi mã: \(pin)").font(.headline.monospacedDigit()) }
+            Text(L("1. Keep Wi-Fi on and open the Settings app."))
+            Text(L("2. Go to Privacy & Security, then Developer Mode."))
+            Text(L("3. Choose to pair with ViTri, then come back here."))
+            if let pin = pairer.pin { Text(L("If asked for a code: \(pin)")).font(.headline.monospacedDigit()) }
         }
         .font(.subheadline)
     }
@@ -100,13 +100,13 @@ struct LogView: View {
             }
         }
         .overlay {
-            if log.lines.isEmpty { Text("Chưa có gì. Bấm Kết nối để bắt đầu ghi.").foregroundStyle(.secondary) }
+            if log.lines.isEmpty { Text(L("Nothing yet. Connect to start logging.")).foregroundStyle(.secondary) }
         }
-        .navigationTitle("Nhật ký")
+        .navigationTitle(L("Log"))
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
-                ShareLink(item: log.text) { Label("Gửi nhật ký", systemImage: "square.and.arrow.up") }
-                Button { log.clear() } label: { Label("Xóa nhật ký", systemImage: "trash") }
+                ShareLink(item: log.text) { Label(L("Share log"), systemImage: "square.and.arrow.up") }
+                Button { log.clear() } label: { Label(L("Clear log"), systemImage: "trash") }
             }
         }
     }

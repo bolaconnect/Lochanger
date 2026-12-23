@@ -3,7 +3,7 @@ import SwiftUI
 
 struct SearchSheet: View {
     @ObservedObject var store: PlaceStore
-    var title = "Chọn địa điểm"
+    var title = L("Choose a place")
     let pick: (Place) -> Void
 
     @StateObject private var search = PlaceSearch()
@@ -22,13 +22,13 @@ struct SearchSheet: View {
             .safeAreaInset(edge: .top) { field }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Đóng") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("Close")) { dismiss() } } }
             .onAppear { focused = store.favorites.isEmpty && store.recents.isEmpty }
             .onChange(of: text) { _, value in search.update(value) }
-            .alert("Đổi tên", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
-                TextField("Tên", text: $newName)
-                Button("Hủy", role: .cancel) {}
-                Button("Lưu tên") {
+            .alert(L("Rename"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+                TextField(L("Name"), text: $newName)
+                Button(L("Cancel"), role: .cancel) {}
+                Button(L("Save name")) {
                     if let place = renaming { store.rename(place, to: newName) }
                 }
             }
@@ -38,14 +38,14 @@ struct SearchSheet: View {
     private var field: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-            TextField("Tên nơi, địa chỉ, tọa độ, link Google Maps", text: $text)
+            TextField(L("Place, address, coordinates, Google Maps link"), text: $text)
                 .focused($focused)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
                 .onSubmit { if let place = typedPlace { pick(place) } }
             if !text.isEmpty {
                 Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
-                    .accessibilityLabel("Xóa chữ đã nhập")
+                    .accessibilityLabel(L("Clear text"))
             }
         }
         .padding(.horizontal, 16)
@@ -57,13 +57,13 @@ struct SearchSheet: View {
 
     private var typedPlace: Place? {
         Geo.parse(text).map {
-            Place(name: "Tọa độ đã nhập", detail: "", latitude: $0.latitude, longitude: $0.longitude)
+            Place(name: L("Entered coordinates"), detail: "", latitude: $0.latitude, longitude: $0.longitude)
         }
     }
 
     @ViewBuilder private var results: some View {
         if let place = typedPlace {
-            Button { pick(place) } label: { row(place.coordinateText, "Tới tọa độ này", "scope") }
+            Button { pick(place) } label: { row(place.coordinateText, L("Go to these coordinates"), "scope") }
         } else {
             if let message = search.message { Text(message).foregroundStyle(.secondary) }
             ForEach(Array(search.results.enumerated()), id: \.offset) { item in
@@ -76,7 +76,7 @@ struct SearchSheet: View {
 
     @ViewBuilder private var saved: some View {
         if store.favorites.isEmpty && store.recents.isEmpty {
-            Text("Bấm ngôi sao ở một địa điểm để lưu vào đây.").foregroundStyle(.secondary)
+            Text(L("Tap the star on a place to save it here.")).foregroundStyle(.secondary)
         }
         if !store.favorites.isEmpty {
             ForEach(PlaceGroup.allCases) { group in
@@ -85,7 +85,7 @@ struct SearchSheet: View {
             }
         }
         if !store.recents.isEmpty {
-            Section("Vừa dùng") {
+            Section(L("Recent")) {
                 ForEach(store.recents) { place in
                     Button { pick(place) } label: { row(place.name, subtitle(place), "clock") }
                 }
@@ -95,15 +95,15 @@ struct SearchSheet: View {
     }
 
     private func favorites(_ group: PlaceGroup, _ places: [Place]) -> some View {
-        Section(group == .other ? "Yêu thích" : group.title) {
+        Section(group == .other ? L("Favorites") : group.title) {
             ForEach(places) { place in
                 Button { pick(place) } label: { row(place.name, subtitle(place), group.icon) }
                     .contextMenu {
                         Button {
                             newName = place.name
                             renaming = place
-                        } label: { Label("Đổi tên", systemImage: "pencil") }
-                        Menu("Chuyển nhóm") {
+                        } label: { Label(L("Rename"), systemImage: "pencil") }
+                        Menu(L("Move to group")) {
                             ForEach(PlaceGroup.allCases) { choice in
                                 Button { store.setGroup(choice, for: place) } label: {
                                     Label(choice.title, systemImage: choice.icon)
@@ -111,11 +111,11 @@ struct SearchSheet: View {
                             }
                         }
                         Button(role: .destructive) { store.toggleFavorite(place) } label: {
-                            Label("Bỏ yêu thích", systemImage: "trash")
+                            Label(L("Remove from favorites"), systemImage: "trash")
                         }
                     }
                     .swipeActions(edge: .trailing) {
-                        Button("Bỏ", role: .destructive) { store.toggleFavorite(place) }
+                        Button(L("Remove"), role: .destructive) { store.toggleFavorite(place) }
                     }
             }
         }

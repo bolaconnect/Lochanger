@@ -2,7 +2,7 @@ import Combine
 import CoreLocation
 import Foundation
 
-/// Theo dõi vị trí mà iOS đang báo cho các app, và nhớ vị trí thật gần nhất.
+/// Watches the location iOS reports to apps and remembers the last real one.
 final class Verifier: NSObject, ObservableObject, CLLocationManagerDelegate {
     static let shared = Verifier()
 

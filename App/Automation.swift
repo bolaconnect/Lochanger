@@ -3,9 +3,9 @@ import Foundation
 
 struct Schedule: Codable, Identifiable, Equatable {
     var id = UUID()
-    /// Số phút tính từ 0 giờ.
+    /// Minutes since midnight.
     var minute: Int
-    /// nil nghĩa là về GPS thật.
+    /// nil means going back to real GPS.
     var place: Place?
     var enabled = true
     var lastDay: String?
@@ -13,7 +13,7 @@ struct Schedule: Codable, Identifiable, Equatable {
     var timeText: String { String(format: "%02d:%02d", minute / 60, minute % 60) }
 }
 
-/// Những việc cả giao diện, Phím tắt và lịch cùng dùng. Gọi từ luồng chính.
+/// Actions shared by the UI, Shortcuts and schedules. Call from the main thread.
 enum Control {
     static func set(_ place: Place) {
         Mover.shared.halt()
@@ -28,7 +28,7 @@ enum Control {
     }
 }
 
-/// Hẹn giờ. Chỉ chạy đúng khi app còn mở hoặc đang chạy nền.
+/// Timers and schedules. They fire only while the app is open or running in the background.
 final class Automation: ObservableObject {
     static let shared = Automation()
     @Published var stopAt: Date?
@@ -66,7 +66,7 @@ final class Automation: ObservableObject {
         let now = Date()
         if let stopAt = stopAt, now >= stopAt {
             Control.real()
-            Notifier.send(id: "timer", title: "Hết giờ", body: "Đã về GPS thật.")
+            Notifier.send(id: "timer", title: L("Time's up"), body: L("Back to real GPS."))
         }
         let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: now)
         let minute = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
@@ -76,10 +76,10 @@ final class Automation: ObservableObject {
         save()
         if let place = schedules[index].place {
             Control.set(place)
-            Notifier.send(id: "schedule", title: "Đổi vị trí theo lịch", body: place.name)
+            Notifier.send(id: "schedule", title: L("Scheduled location change"), body: place.name)
         } else {
             Control.real()
-            Notifier.send(id: "schedule", title: "Đổi vị trí theo lịch", body: "Đã về GPS thật.")
+            Notifier.send(id: "schedule", title: L("Scheduled location change"), body: L("Back to real GPS."))
         }
     }
 

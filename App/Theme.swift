@@ -2,12 +2,12 @@ import SwiftUI
 import UIKit
 
 enum Theme {
-    /// Hồng cánh sen: màu đường bay trên hải đồ và bản đồ hàng không. Chỉ dùng cho vị trí giả lập.
+    /// Magenta, the course line colour on nautical and aviation charts. Only for simulated locations.
     static let fake = dynamic(light: 0xC2186B, dark: 0xFF5FA8)
-    /// Xanh quen thuộc của chấm GPS. Chỉ dùng cho vị trí thật.
+    /// The familiar GPS dot blue. Only for real locations.
     static let real = dynamic(light: 0x0A6CFF, dark: 0x4C9BFF)
     static let wait = dynamic(light: 0xB86A00, dark: 0xFFB340)
-    /// Nền nút chính, đủ đậm để chữ trắng đọc rõ ở cả hai chế độ.
+    /// Primary button fill, dark enough for white text in both appearances.
     static let action = dynamic(light: 0xC2186B, dark: 0xC9256F)
 
     private static func dynamic(light: UInt32, dark: UInt32) -> Color {
@@ -21,7 +21,7 @@ enum Theme {
 }
 
 extension View {
-    /// Kính lỏng trên iOS 26 trở lên, chất liệu mờ trên bản cũ hơn.
+    /// Liquid Glass on iOS 26 or later, blurred material on older versions.
     @ViewBuilder func glass<S: Shape>(_ shape: S, interactive: Bool = false) -> some View {
         #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
@@ -57,7 +57,7 @@ struct QuietButton: ButtonStyle {
     }
 }
 
-/// Ghim vị trí giả. Vòng sóng chỉ chạy khi iOS thật sự đang báo vị trí này.
+/// Simulated location pin. The pulse runs only while iOS really reports this location.
 struct FakeMarker: View {
     let live: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

@@ -1,8 +1,8 @@
 import Foundation
 import NetworkExtension
 
-/// Đổi chỗ địa chỉ nguồn và đích của gói IPv4 rồi trả lại cho iPhone.
-/// Nhờ vậy app nói chuyện được với dịch vụ trên chính máy qua 10.7.0.1.
+/// Swaps the source and destination of IPv4 packets and hands them back to the iPhone.
+/// This lets the app reach services on the same device through 10.7.0.1.
 class PacketTunnelProvider: NEPacketTunnelProvider {
     private let queue = DispatchQueue(label: "vitri.watchdog")
     private var lastBeat = Date()
@@ -32,7 +32,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         completionHandler?(nil)
     }
 
-    /// App bị tắt mà không kịp báo thì tự ngắt VPN sau 3 phút im lặng.
+    /// If the app dies without notice, stop the VPN after 3 minutes of silence.
     private func watch() {
         queue.async {
             self.lastBeat = Date()
@@ -55,7 +55,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         }
     }
 
-    /// Checksum không đổi vì phép cộng không phụ thuộc thứ tự.
+    /// Checksums stay valid because addition does not depend on order.
     static func swapped(_ packet: Data) -> Data {
         var bytes = [UInt8](packet)
         guard bytes.count >= 20, bytes[0] >> 4 == 4 else { return packet }

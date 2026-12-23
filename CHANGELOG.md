@@ -1,17 +1,23 @@
+## 0.4.0
+
+- English and Vietnamese. ViTri follows your iPhone's language, or pick one in Settings > Apps > ViTri > Language
+- New app icon with light, dark and tinted versions
+- Source code, comments and documentation are now in English
+
 ## 0.3.0
 
-- Đi theo tuyến đường: đi bộ, xe đạp, xe máy, ô tô, chỉnh được tốc độ
-- Joystick để đi tự do
-- Hẹn giờ về GPS thật và lịch đổi vị trí hằng ngày
-- Hai lệnh cho app Phím tắt: "Đặt vị trí" và "Về GPS thật"
-- Nhập và xuất GPX, sao lưu và chia nhóm địa điểm yêu thích
-- Vuốt tắt app thì dừng giả lập và tắt VPN
-- Thông báo khi mất kết nối, đặt lại vị trí cũ nếu iOS tắt app đột ngột
+- Travel along a route on foot, by bicycle, motorbike or car, at any speed
+- Joystick for free movement
+- Timer to return to real GPS, and daily location schedules
+- Two Shortcuts actions: "Set location" and "Use real GPS"
+- GPX import and export, favorites backup and groups
+- Swiping the app away stops the simulation and the VPN
+- Alert when the connection drops, and recovery if iOS kills the app
 
 ## 0.2.0
 
-- Giao diện mới, tìm địa điểm, yêu thích, nơi vừa dùng, icon
+- New interface, place search, favorites, recent places and icon
 
 ## 0.1.0
 
-- Ghép đôi, kết nối và đặt vị trí
+- Pairing, connection and setting a location

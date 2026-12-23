@@ -3,29 +3,29 @@ import CoreLocation
 import Foundation
 import Network
 
-/// Giữ kết nối và gửi vị trí. Tự thử lại liên tục, thử ngay khi mạng vừa đổi.
+/// Keeps the connection and sends locations. Retries constantly, and at once when the network changes.
 final class Engine: ObservableObject {
     static let shared = Engine()
 
     enum Phase: Equatable { case off, connecting, connected }
 
     @Published private(set) var phase: Phase = .off
-    @Published private(set) var detail = "Chưa kết nối"
+    @Published private(set) var detail = L("Not connected")
     @Published private(set) var simulating = false
-    /// iOS từ chối kết nối, thường do đang dùng mạng di động.
+    /// iOS refuses the connection, usually because cellular data is in use.
     @Published private(set) var blocked = false
-    /// Nơi đang được giả lập.
+    /// The place being simulated.
     @Published private(set) var active: Place?
 
     private let log = AppLog.shared
     private let condition = NSCondition()
-    // Các biến dưới đây chỉ đọc/ghi khi giữ `condition`.
+    // Read and write the following only while holding `condition`.
     private var wanted = false
     private var looping = false
     private var wake = false
     private var target: CLLocationCoordinate2D?
 
-    // Chỉ luồng kết nối dùng.
+    // Used only by the connection thread.
     private var session: OpaquePointer?
     private var applied = false
     private var lastVPN = Date.distantPast
@@ -38,16 +38,17 @@ final class Engine: ObservableObject {
         monitor.pathUpdateHandler = { [weak self] path in
             var parts: [String] = []
             if path.usesInterfaceType(.wifi) { parts.append("Wi-Fi") }
-            if path.usesInterfaceType(.cellular) { parts.append("di động") }
-            if path.usesInterfaceType(.other) { parts.append("VPN/khác") }
+            if path.usesInterfaceType(.cellular) { parts.append(L("cellular")) }
+            if path.usesInterfaceType(.other) { parts.append(L("VPN/other")) }
             let names = path.availableInterfaces.map { $0.name }.joined(separator: ",")
-            self?.log.add("Mạng: \(parts.isEmpty ? "không có" : parts.joined(separator: "+")) [\(names)]")
+            let kinds = parts.isEmpty ? L("none") : parts.joined(separator: "+")
+            self?.log.add(L("Network: \(kinds) [\(names)]"))
             self?.poke()
         }
         monitor.start(queue: DispatchQueue(label: "vitri.path"))
     }
 
-    // MARK: Gọi từ giao diện
+    // MARK: Called from the UI
 
     func connect() {
         condition.lock()
@@ -59,7 +60,7 @@ final class Engine: ObservableObject {
         condition.unlock()
         guard begin else { return }
         phase = .connecting
-        detail = "Đang kết nối"
+        detail = L("Connecting")
         KeepAlive.shared.begin()
         PortFinder.shared.restart()
         let thread = Thread { [self] in loop() }
@@ -90,7 +91,7 @@ final class Engine: ObservableObject {
         poke()
     }
 
-    /// Dời vị trí đang giả lập, dùng khi di chuyển.
+    /// Moves the simulated location while travelling.
     func move(to coordinate: CLLocationCoordinate2D) {
         guard simulating else { return }
         condition.lock()
@@ -99,7 +100,7 @@ final class Engine: ObservableObject {
         poke()
     }
 
-    /// Cập nhật tên sau khi tra được địa chỉ, hoặc nơi dừng sau khi di chuyển.
+    /// Updates the name once the address is known, or the place where movement stopped.
     func relabel(_ place: Place) {
         guard simulating else { return }
         active = place
@@ -123,7 +124,7 @@ final class Engine: ObservableObject {
         condition.unlock()
     }
 
-    // MARK: Luồng kết nối
+    // MARK: Connection thread
 
     private func loop() {
         while true {
@@ -148,10 +149,10 @@ final class Engine: ObservableObject {
             if let goal = goal {
                 let result = withError { vt_set_location(session, goal.latitude, goal.longitude, 8000, $0, $1) }
                 if result.0 != VT_OK {
-                    drop("Mất kết nối khi gửi vị trí: \(result.1)")
+                    drop(L("Lost connection while sending location: \(result.1)"))
                     continue
                 }
-                if !applied { log.add("Đã gửi vị trí giả lập") }
+                if !applied { log.add(L("Simulated location sent")) }
                 lostAt = nil
                 if warned {
                     warned = false
@@ -162,12 +163,12 @@ final class Engine: ObservableObject {
                 let result = withError { vt_clear_location(session, 8000, $0, $1) }
                 applied = false
                 if result.0 != VT_OK {
-                    drop("Lỗi khi trả lại GPS thật: \(result.1)")
+                    drop(L("Could not restore real GPS: \(result.1)"))
                     continue
                 }
-                log.add("Đã trả lại GPS thật")
+                log.add(L("Real GPS restored"))
             }
-            // Gửi lại định kỳ để giữ vị trí và phát hiện mất kết nối.
+            // Resend regularly to hold the location and notice a lost connection.
             pause(3)
         }
         if session != nil {
@@ -176,14 +177,14 @@ final class Engine: ObservableObject {
             vt_session_release(session)
             session = nil
         }
-        log.add("Đã ngắt")
+        log.add(L("Disconnected"))
         DispatchQueue.main.async {
             KeepAlive.shared.end()
             LocalVPN.shared.stop()
             self.phase = .off
             self.blocked = false
-            self.detail = "Chưa kết nối"
-            // Chỉ cho phép vòng lặp mới sau khi vòng cũ đã dọn xong phiên.
+            self.detail = L("Not connected")
+            // Allow a new loop only after the old one has cleaned up its session.
             self.condition.lock()
             self.looping = false
             let again = self.wanted
@@ -211,7 +212,7 @@ final class Engine: ObservableObject {
     private func show(_ phase: Phase, _ detail: String, blocked: Bool = false) {
         log.add(detail)
         DispatchQueue.main.async {
-            // Chỉ cập nhật khi đổi, để bản đồ không vẽ lại mỗi giây.
+            // Publish only on change so the map is not redrawn every second.
             if self.phase != phase { self.phase = phase }
             if self.detail != detail { self.detail = detail }
             if self.blocked != blocked { self.blocked = blocked }
@@ -228,7 +229,7 @@ final class Engine: ObservableObject {
 
     private func open() -> Bool {
         guard Files.hasPairing else {
-            show(.connecting, "Chưa ghép đôi")
+            show(.connecting, L("Not paired"))
             return false
         }
         if UserDefaults.standard.object(forKey: "ownVPN") as? Bool ?? true,
@@ -249,26 +250,26 @@ final class Engine: ObservableObject {
             reason += " \(candidate): \(result.1)."
         }
         guard let port = reachable else {
-            show(.connecting, "Chưa tới được dịch vụ ghép đôi." + reason, blocked: reason.contains("errno \(ECONNREFUSED)"))
+            show(.connecting, L("Could not reach the pairing service.") + reason, blocked: reason.contains("errno \(ECONNREFUSED)"))
             return false
         }
-        log.add("Tới được cổng \(port), đang mở tunnel")
+        log.add(L("Reached port \(String(port)), opening tunnel"))
 
         guard openTunnel(port) else { return false }
         if openLocation() { return ready() }
         guard session != nil else { return false }
         guard mountDDI() else { return false }
 
-        // Danh sách dịch vụ chỉ được đọc lúc mở tunnel nên phải mở lại sau khi mount.
+        // The service list is read when the tunnel opens, so reopen it after mounting.
         guard openTunnel(port), openLocation() else {
-            if session != nil { drop("Đã mount DDI nhưng chưa mở được kênh vị trí") }
+            if session != nil { drop(L("Disk image mounted, but the location channel did not open")) }
             return false
         }
         return ready()
     }
 
     private func ready() -> Bool {
-        show(.connected, "Đã kết nối")
+        show(.connected, L("Connected"))
         return true
     }
 
@@ -279,59 +280,59 @@ final class Engine: ObservableObject {
             vt_open_tunnel(session, Files.pairing.path, "ViTri", LocalVPN.targetIP, port, 20000, $0, $1)
         }
         if result.0 != VT_OK {
-            drop("Tunnel lỗi: \(result.1)")
+            drop(L("Tunnel failed: \(result.1)"))
             return false
         }
-        log.add("Tunnel đã mở")
+        log.add(L("Tunnel open"))
         return true
     }
 
     private func openLocation() -> Bool {
         let result = withError { vt_open_location(session, 15000, $0, $1) }
         if result.0 == VT_OK { return true }
-        log.add("Kênh vị trí chưa mở được: \(result.1)")
-        if result.0 == VT_TIMEOUT { drop("Kênh vị trí không phản hồi") }
+        log.add(L("Location channel did not open: \(result.1)"))
+        if result.0 == VT_TIMEOUT { drop(L("Location channel is not responding")) }
         return false
     }
 
     private func mountDDI() -> Bool {
         guard DDI.supported else {
-            drop("Bản này chỉ tự mount DDI trên iOS 26.4 trở lên")
+            drop(L("Mounting the disk image automatically needs iOS 26.4 or later"))
             return false
         }
         var installed: Int32 = 0
         let check = withError { vt_ddi_installed(session, &installed, 15000, $0, $1) }
-        if check.0 != VT_OK { log.add("Không kiểm tra được DDI: \(check.1)") }
+        if check.0 != VT_OK { log.add(L("Could not check the disk image: \(check.1)")) }
         if check.0 == VT_TIMEOUT {
-            drop("Kiểm tra DDI không phản hồi")
+            drop(L("Disk image check is not responding"))
             return false
         }
         if installed != 0 {
-            drop("DDI đã có nhưng kênh vị trí không mở. Hãy khởi động lại iPhone rồi thử lại")
+            drop(L("The disk image is mounted but the location channel will not open. Restart your iPhone and try again"))
             return false
         }
         if !DDI.ready {
-            show(.connecting, "Đang tải DDI (khoảng 20 MB)")
+            show(.connecting, L("Downloading the disk image (about 20 MB)"))
             if let error = DDI.download() {
                 drop(error)
                 pause(3)
                 return false
             }
         }
-        // Mount cần Internet để Apple ký, nên chờ nếu mạng đang tắt tạm.
+        // Mounting needs Internet for Apple's signature, so wait if the network is briefly off.
         for attempt in 1...8 {
             guard stillWanted else { return false }
-            show(.connecting, "Đang mount DDI, cần Internet (lần \(attempt))")
+            show(.connecting, L("Mounting the disk image, Internet required (attempt \(attempt))"))
             let result = withError { vt_ddi_install(session, Files.ddi.path, 120000, $0, $1) }
             if result.0 == VT_OK {
-                log.add("Đã mount DDI")
+                log.add(L("Disk image mounted"))
                 return true
             }
-            log.add("Mount DDI lỗi: \(result.1)")
+            log.add(L("Disk image did not mount: \(result.1)"))
             if result.0 == VT_TIMEOUT { break }
             pause(4)
         }
-        drop("Mount DDI không thành công")
+        drop(L("Could not mount the disk image"))
         return false
     }
 }

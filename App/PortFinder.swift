@@ -1,6 +1,6 @@
 import Foundation
 
-/// Tìm cổng Remote Pairing của chính iPhone này qua Bonjour. Dùng từ luồng chính.
+/// Finds this iPhone's own Remote Pairing port with Bonjour. Use from the main thread.
 final class PortFinder: NSObject, NetServiceBrowserDelegate, NetServiceDelegate {
     static let shared = PortFinder()
     private let key = "remotePairingPort"
@@ -8,7 +8,7 @@ final class PortFinder: NSObject, NetServiceBrowserDelegate, NetServiceDelegate 
     private var services: [NetService] = []
     private var running = false
 
-    /// Các cổng nên thử, cổng tìm thấy gần nhất đứng đầu. Gọi được từ mọi luồng.
+    /// Ports to try, most recently found first. Safe to call from any thread.
     var candidates: [UInt16] {
         let saved = UInt16(clamping: UserDefaults.standard.integer(forKey: key))
         return saved == 0 || saved == 49152 ? [49152] : [saved, 49152]
@@ -31,19 +31,19 @@ final class PortFinder: NSObject, NetServiceBrowserDelegate, NetServiceDelegate 
 
     func netServiceBrowser(_ browser: NetServiceBrowser, didNotSearch errorDict: [String: NSNumber]) {
         running = false
-        AppLog.shared.add("Bonjour không chạy được, hãy bật quyền Mạng cục bộ cho ViTri trong Cài đặt")
+        AppLog.shared.add(L("Bonjour is not working. Turn on Local Network for ViTri in Settings"))
     }
 
     func netServiceDidResolveAddress(_ sender: NetService) {
         guard sender.port > 0, sender.port <= 65535 else { return }
         let own = PortFinder.ownAddresses()
         let found = (sender.addresses ?? []).compactMap { PortFinder.host(from: $0) }
-        // Bỏ qua iPhone, iPad, Apple TV khác trong cùng mạng.
+        // Skip other iPhones, iPads and Apple TVs on the same network.
         guard found.contains(where: { own.contains($0) }) else { return }
         if UserDefaults.standard.integer(forKey: key) != sender.port {
             UserDefaults.standard.set(sender.port, forKey: key)
         }
-        AppLog.shared.add("Cổng Remote Pairing: \(sender.port)")
+        AppLog.shared.add(L("Remote Pairing port: \(String(sender.port))"))
     }
 
     private static func host(from data: Data) -> String? {

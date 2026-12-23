@@ -3,7 +3,7 @@ import Foundation
 import NetworkExtension
 import UserNotifications
 
-/// Nhật ký hiển thị trong app, giúp biết đang kẹt ở bước nào.
+/// In-app log that shows which step is stuck.
 final class AppLog: ObservableObject {
     static let shared = AppLog()
     @Published private(set) var lines: [String] = []
@@ -16,7 +16,7 @@ final class AppLog: ObservableObject {
 
     func add(_ text: String) {
         DispatchQueue.main.async {
-            // Lỗi lặp lại mỗi giây thì chỉ ghi một lần.
+            // Log an error that repeats every second only once.
             if text == self.last { return }
             self.last = text
             self.lines.append("\(self.formatter.string(from: Date()))  \(text)")
@@ -32,7 +32,7 @@ final class AppLog: ObservableObject {
     var text: String { lines.joined(separator: "\n") }
 }
 
-/// Gọi hàm C có bộ đệm lỗi, trả về (mã, nội dung lỗi).
+/// Calls a C function that has an error buffer. Returns (code, error text).
 func withError(_ body: (UnsafeMutablePointer<CChar>, Int) -> Int32) -> (Int32, String) {
     var buffer = [CChar](repeating: 0, count: 700)
     let code: Int32 = buffer.withUnsafeMutableBufferPointer { body($0.baseAddress!, $0.count) }
@@ -59,14 +59,14 @@ enum Files {
         let result = withError { vt_pairing_file_valid(temp.path, $0, $1) }
         guard result.0 == VT_OK else {
             throw NSError(domain: "ViTri", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "Không phải pairing file loại RPPairing: \(result.1)",
+                NSLocalizedDescriptionKey: L("Not an RPPairing pairing file: \(result.1)"),
             ])
         }
         try Data(contentsOf: temp).write(to: pairing, options: .atomic)
     }
 }
 
-/// Developer Disk Image dạng cryptex, dùng cho iOS 26.4 trở lên.
+/// Cryptex form of the Developer Disk Image, for iOS 26.4 or later.
 enum DDI {
     private static let names = [
         "BuildManifest.plist", "Image.dmg", "Image.dmg.trustcache",
@@ -83,7 +83,7 @@ enum DDI {
     private static var marker: URL { Files.ddi.appendingPathComponent("done") }
     static var ready: Bool { FileManager.default.fileExists(atPath: marker.path) }
 
-    /// Chặn luồng gọi cho tới khi tải xong. Không gọi từ luồng chính.
+    /// Blocks until the download finishes. Do not call from the main thread.
     static func download() -> String? {
         let log = AppLog.shared
         try? FileManager.default.removeItem(at: Files.ddi)
@@ -93,7 +93,7 @@ enum DDI {
             return error.localizedDescription
         }
         for name in names {
-            log.add("Đang tải \(name)")
+            log.add(L("Downloading \(name)"))
             let done = DispatchSemaphore(value: 0)
             var failure: String?
             let task = URLSession.shared.downloadTask(with: URL(string: base + name)!) { file, response, error in
@@ -109,14 +109,14 @@ enum DDI {
             }
             task.resume()
             done.wait()
-            if let failure = failure { return "Tải \(name) lỗi: \(failure)" }
+            if let failure = failure { return L("Could not download \(name): \(failure)") }
         }
         FileManager.default.createFile(atPath: marker.path, contents: Data())
         return nil
     }
 }
 
-/// VPN nội bộ: chỉ chuyển gói tin gửi tới 10.7.0.1 quay lại chính iPhone.
+/// On-device VPN: only loops packets sent to 10.7.0.1 back to this iPhone.
 final class LocalVPN {
     static let shared = LocalVPN()
     static let deviceIP = "10.7.1.1"
@@ -125,7 +125,7 @@ final class LocalVPN {
     private var manager: NETunnelProviderManager?
     private var beat: Timer?
 
-    /// Nạp sẵn cấu hình để tắt được VPN ngay khi app bị đóng. Gọi từ luồng chính.
+    /// Loads the configuration early so the VPN can stop as soon as the app closes. Call from the main thread.
     func prepare() {
         NETunnelProviderManager.loadAllFromPreferences { managers, _ in
             DispatchQueue.main.async {
@@ -135,14 +135,14 @@ final class LocalVPN {
         }
     }
 
-    /// Tắt VPN của ViTri. VPN của app khác không bị ảnh hưởng.
+    /// Stops ViTri's VPN. Other apps' VPNs are not affected.
     func stop() {
         beat?.invalidate()
         beat = nil
         manager?.connection.stopVPNTunnel()
     }
 
-    /// Báo cho extension biết app còn sống. Mất tín hiệu quá lâu thì extension tự tắt VPN.
+    /// Tells the extension that the app is alive. After a long silence the extension stops the VPN.
     private func startBeat() {
         guard beat == nil else { return }
         beat = Timer.scheduledTimer(withTimeInterval: 20, repeats: true) { [weak self] _ in
@@ -152,7 +152,7 @@ final class LocalVPN {
         }
     }
 
-    /// ESign có thể đổi bundle ID của extension nên đọc trực tiếp từ gói app.
+    /// Signing tools may change the extension's bundle ID, so read it from the app bundle.
     private var providerID: String? {
         guard let dir = Bundle.main.builtInPlugInsURL,
               let items = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
@@ -160,16 +160,16 @@ final class LocalVPN {
         return items.first { $0.pathExtension == "appex" }.flatMap { Bundle(url: $0)?.bundleIdentifier }
     }
 
-    /// Gọi từ luồng chính.
+    /// Call from the main thread.
     func start() {
         guard !busy else { return }
         guard let id = providerID else {
-            AppLog.shared.add("VPN: không thấy TunnelProv trong app, có thể ESign đã gỡ extension")
+            AppLog.shared.add(L("VPN: TunnelProv is missing from the app. The signing tool may have removed the extension"))
             return
         }
         busy = true
         NETunnelProviderManager.loadAllFromPreferences { managers, error in
-            if let error = error { return self.finish("VPN: không đọc được cấu hình: \(error.localizedDescription)") }
+            if let error = error { return self.finish(L("VPN: could not read the configuration: \(error.localizedDescription)")) }
             let manager = managers?.first ?? NETunnelProviderManager()
             DispatchQueue.main.async {
                 self.manager = manager
@@ -177,21 +177,21 @@ final class LocalVPN {
             }
             let proto = NETunnelProviderProtocol()
             proto.providerBundleIdentifier = id
-            proto.serverAddress = "ViTri (nội bộ)"
+            proto.serverAddress = L("ViTri (on device)")
             manager.protocolConfiguration = proto
             manager.localizedDescription = "ViTri"
             manager.isEnabled = true
             manager.saveToPreferences { error in
                 if let error = error {
-                    return self.finish("VPN: không lưu được, chứng chỉ có thể thiếu quyền Network Extension: \(error.localizedDescription)")
+                    return self.finish(L("VPN: could not save. The certificate may lack the Network Extension entitlement: \(error.localizedDescription)"))
                 }
                 manager.loadFromPreferences { error in
                     if let error = error { return self.finish("VPN: \(error.localizedDescription)") }
                     do {
                         try manager.connection.startVPNTunnel()
-                        self.finish("VPN: đang bật")
+                        self.finish(L("VPN: starting"))
                     } catch {
-                        self.finish("VPN: không bật được: \(error.localizedDescription)")
+                        self.finish(L("VPN: could not start: \(error.localizedDescription)"))
                     }
                 }
             }
@@ -204,7 +204,7 @@ final class LocalVPN {
     }
 }
 
-/// Phát âm thanh câm để iOS không tạm dừng app khi chạy nền.
+/// Plays silence so iOS does not suspend the app in the background.
 final class KeepAlive {
     static let shared = KeepAlive()
     private var player: AVAudioPlayer?
@@ -242,11 +242,11 @@ final class KeepAlive {
             }
             player?.play()
         } catch {
-            AppLog.shared.add("Chạy nền: \(error.localizedDescription)")
+            AppLog.shared.add(L("Background audio: \(error.localizedDescription)"))
         }
     }
 
-    /// WAV 1 giây, 8 kHz, 16 bit, mono, toàn số 0.
+    /// One second of silent WAV: 8 kHz, 16-bit, mono.
     private static func silence() -> Data {
         let bytes: UInt32 = 16000
         var data = Data()
@@ -261,7 +261,7 @@ final class KeepAlive {
     }
 }
 
-/// Vị trí đang giả lập, để đặt lại nếu app bị iOS tắt đột ngột.
+/// The simulated location, restored if iOS kills the app.
 enum SavedSession {
     private static let key = "session"
 
@@ -282,8 +282,8 @@ enum Notifier {
     }
 
     static func lost() {
-        send(id: "lost", title: "Mất kết nối giả lập",
-             body: "iPhone có thể đang báo vị trí thật. Mở ViTri để nối lại.")
+        send(id: "lost", title: L("Simulation connection lost"),
+             body: L("Your iPhone may be reporting your real location. Open ViTri to reconnect."))
     }
 
     static func clearLost() {
@@ -298,3 +298,6 @@ enum Notifier {
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
     }
 }
+
+/// Localized text. English is the source language; translations live in *.lproj.
+func L(_ key: String.LocalizationValue) -> String { String(localized: key) }

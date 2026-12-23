@@ -2,12 +2,12 @@ name: Build IPA
 on:
   push:
     branches: [main]
-    paths-ignore: [README.md, THIRD_PARTY.txt]
+    paths-ignore: [README.md, README.vi.md, THIRD_PARTY.txt]
   workflow_dispatch:
 permissions:
-  contents: write # để tạo Release
+  contents: write # to create releases
 env:
-  # Commit có bản vá kết nối cho iOS 27.2 (chưa có trong bản phát hành 0.1.68).
+  # This commit has the iOS 27.2 connection fix, which release 0.1.68 lacks.
   IDEVICE_COMMIT: 49e95846aede47a819177fcd51fcfbf92f1087a1
 jobs:
   build:
@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Dùng Xcode 26 mới nhất có trên máy để có giao diện kính lỏng.
+      # Use the newest Xcode 26 on the runner to get Liquid Glass.
       - name: Select Xcode
         run: |
           X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
@@ -65,7 +65,7 @@ jobs:
           set -euo pipefail
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/ViTri.app Payload/
-          # Ký tạm để công cụ ký đọc được quyền cần thiết. ESign sẽ ký lại.
+          # Ad-hoc sign so signing tools can read the entitlements. They sign it again later.
           codesign -f -s - --entitlements Tunnel/Tunnel.entitlements Payload/ViTri.app/PlugIns/TunnelProv.appex
           codesign -f -s - --entitlements App/ViTri.entitlements Payload/ViTri.app
           zip -qry ViTri.ipa Payload
@@ -84,7 +84,7 @@ jobs:
           path: build.log
           if-no-files-found: ignore
 
-      # Mỗi số phiên bản mới trong project.yml tạo một Release. Phiên bản đã có thì bỏ qua.
+      # Each new version number in project.yml creates a release. Existing versions are skipped.
       - name: Release
         if: github.ref == 'refs/heads/main'
         env:
@@ -94,9 +94,9 @@ jobs:
           V=$(sed -n 's/.*MARKETING_VERSION: "\(.*\)"/\1/p' project.yml)
           test -n "$V"
           if gh release view "v$V" >/dev/null 2>&1; then
-            echo "Đã có bản v$V, bỏ qua."
+            echo "v$V already exists, skipping."
             exit 0
           fi
           awk -v v="## $V" '$0==v{on=1;next} /^## /{on=0} on' CHANGELOG.md > notes.md
-          printf '\nFile IPA chưa ký, cần ký bằng ESign hoặc công cụ tương tự. Giữ extension TunnelProv khi ký.\n' >> notes.md
+          printf '\nThe IPA is unsigned. Sign it with ESign or a similar tool and keep the TunnelProv extension.\n' >> notes.md
           gh release create "v$V" ViTri.ipa --target "$GITHUB_SHA" --title "ViTri $V" --notes-file notes.md

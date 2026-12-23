@@ -21,11 +21,11 @@ static void put(char *err, size_t n, const char *msg) {
     if (err && n) snprintf(err, n, "%s", msg);
 }
 
-// Trả VT_OK nếu e là NULL; ngược lại chép nội dung lỗi rồi giải phóng.
+// Returns VT_OK if e is NULL. Otherwise copies the error text and frees it.
 static int take(struct IdeviceFfiError *e, char *err, size_t n) {
     if (!e) return VT_OK;
     if (err && n)
-        snprintf(err, n, "%s (mã %d/%d)", e->message ? e->message : "không rõ", (int)e->code, (int)e->sub_code);
+        snprintf(err, n, "%s (code %d/%d)", e->message ? e->message : "unknown", (int)e->code, (int)e->sub_code);
     idevice_error_free(e);
     return VT_ERR;
 }
@@ -47,7 +47,7 @@ static int make_addr(const char *ip, uint16_t port, struct sockaddr_in *a) {
 
 int vt_probe(const char *ip, uint16_t port, int timeout_ms, char *err, size_t errlen) {
     struct sockaddr_in a;
-    if (!make_addr(ip, port, &a)) { put(err, errlen, "địa chỉ sai"); return VT_ERR; }
+    if (!make_addr(ip, port, &a)) { put(err, errlen, "invalid address"); return VT_ERR; }
     int fd = socket(AF_INET, SOCK_STREAM, 0);
     if (fd < 0) { put(err, errlen, strerror(errno)); return VT_ERR; }
     fcntl(fd, F_SETFL, fcntl(fd, F_GETFL, 0) | O_NONBLOCK);
@@ -85,11 +85,11 @@ int vt_is_local_ip(const char *ip) {
     return found;
 }
 
-// ---------------------------------------------------------------- phiên
+// ---------------------------------------------------------------- session
 
 struct vt_session {
     atomic_int refs;
-    int poisoned; // chỉ luồng gọi đọc/ghi
+    int poisoned; // touched only by the calling thread
     struct AdapterHandle *adapter;
     struct RsdHandshakeHandle *handshake;
     struct RemoteServerHandle *server;
@@ -113,7 +113,7 @@ struct job {
 };
 
 static void close_handles(vt_session *s) {
-    // Kênh vị trí mượn server nên phải giải phóng trước.
+    // The location channel borrows the server, so free it first.
     if (s->loc) location_simulation_free(s->loc);
     if (s->server) remote_server_free(s->server);
     if (s->handshake) rsd_handshake_free(s->handshake);
@@ -143,18 +143,18 @@ static int do_op(struct job *j) {
     vt_session *s = j->s;
     char *err = j->err;
     size_t n = sizeof j->err;
-    if (j->op != OP_TUNNEL && (!s->adapter || !s->handshake)) { put(err, n, "chưa có tunnel"); return VT_ERR; }
+    if (j->op != OP_TUNNEL && (!s->adapter || !s->handshake)) { put(err, n, "no tunnel yet"); return VT_ERR; }
     switch (j->op) {
     case OP_TUNNEL: {
         close_handles(s);
         struct sockaddr_in a;
-        if (!make_addr(j->ip, j->port, &a)) { put(err, n, "địa chỉ sai"); return VT_ERR; }
+        if (!make_addr(j->ip, j->port, &a)) { put(err, n, "invalid address"); return VT_ERR; }
         struct RpPairingFileHandle *pf = NULL;
         if (take(rp_pairing_file_read(j->path, &pf), err, n)) return VT_ERR;
         int rc = take(tunnel_create_rppairing((const idevice_sockaddr *)&a, sizeof a, j->host, pf, NULL, NULL,
                                               &s->adapter, &s->handshake), err, n);
         rp_pairing_file_free(pf);
-        if (rc == VT_OK && (!s->adapter || !s->handshake)) { put(err, n, "tunnel rỗng"); rc = VT_ERR; }
+        if (rc == VT_OK && (!s->adapter || !s->handshake)) { put(err, n, "empty tunnel"); rc = VT_ERR; }
         return rc;
     }
     case OP_DDI_CHECK: {
@@ -177,7 +177,7 @@ static int do_op(struct job *j) {
         return take(location_simulation_new(s->server, &s->loc), err, n);
     }
     case OP_SET:
-        if (!s->loc) { put(err, n, "chưa mở kênh vị trí"); return VT_ERR; }
+        if (!s->loc) { put(err, n, "location channel is not open"); return VT_ERR; }
         return take(location_simulation_set(s->loc, j->lat, j->lon), err, n);
     case OP_CLEAR:
         if (!s->loc) return VT_OK;
@@ -210,11 +210,11 @@ static struct job *new_job(vt_session *s, enum op op) {
     return j;
 }
 
-// Chạy trên luồng riêng. Nếu quá giờ, luồng đó tự dọn phiên khi nó thoát ra được.
+// Runs on its own thread. After a timeout, that thread cleans up the session once it returns.
 static int run(struct job *j, int timeout_ms, int *installed, char *err, size_t errlen) {
-    if (!j) { put(err, errlen, "hết bộ nhớ"); return VT_ERR; }
+    if (!j) { put(err, errlen, "out of memory"); return VT_ERR; }
     vt_session *s = j->s;
-    if (!s || s->poisoned) { job_release(j); put(err, errlen, "phiên đã hỏng"); return VT_ERR; }
+    if (!s || s->poisoned) { job_release(j); put(err, errlen, "session is no longer usable"); return VT_ERR; }
     atomic_fetch_add(&s->refs, 1);
     atomic_fetch_add(&j->refs, 1);
     pthread_t t;
@@ -228,7 +228,7 @@ static int run(struct job *j, int timeout_ms, int *installed, char *err, size_t 
         vt_session_release(s);
         job_release(j);
         job_release(j);
-        put(err, errlen, "không tạo được luồng");
+        put(err, errlen, "could not create a thread");
         return VT_ERR;
     }
     struct timeval now;
@@ -246,7 +246,7 @@ static int run(struct job *j, int timeout_ms, int *installed, char *err, size_t 
     } else {
         rc = VT_TIMEOUT;
         s->poisoned = 1;
-        put(err, errlen, "quá thời gian chờ");
+        put(err, errlen, "timed out");
     }
     pthread_mutex_unlock(&j->mu);
     job_release(j);
@@ -290,7 +290,7 @@ int vt_clear_location(vt_session *s, int timeout_ms, char *err, size_t errlen) {
     return run(new_job(s, OP_CLEAR), timeout_ms, NULL, err, errlen);
 }
 
-// ---------------------------------------------------------------- ghép đôi
+// ---------------------------------------------------------------- pairing
 
 struct vt_pairing {
     struct PairableHostHandle *host;
@@ -304,7 +304,7 @@ struct vt_pairing {
 
 vt_pairing *vt_pair_prepare(const char *name, char *service_id, size_t sl, uint16_t *port, char *err, size_t errlen) {
     vt_pairing *p = calloc(1, sizeof *p);
-    if (!p) { put(err, errlen, "hết bộ nhớ"); return NULL; }
+    if (!p) { put(err, errlen, "out of memory"); return NULL; }
     p->listener = p->conn = -1;
     pthread_mutex_init(&p->mu, NULL);
     char *sid = NULL;
@@ -333,7 +333,7 @@ const uint8_t *vt_pair_txt(vt_pairing *p, size_t *len) { *len = p->txt_len; retu
 int vt_pair_run(vt_pairing *p, const char *save_path, vt_pin_cb cb, void *ctx, char *err, size_t errlen) {
     int fd = -1;
     while (fd < 0) {
-        if (atomic_load(&p->cancel)) { put(err, errlen, "đã hủy"); return VT_ERR; }
+        if (atomic_load(&p->cancel)) { put(err, errlen, "cancelled"); return VT_ERR; }
         struct pollfd q = { .fd = p->listener, .events = POLLIN };
         int r = poll(&q, 1, 400);
         if (r < 0 && errno != EINTR) { put(err, errlen, strerror(errno)); return VT_ERR; }

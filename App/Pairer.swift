@@ -1,14 +1,14 @@
 import Combine
 import Foundation
 
-/// Cho iPhone ghép đôi với chính app này (iOS 27 trở lên). Dùng từ luồng chính.
+/// Lets the iPhone pair with this app (iOS 27 or later). Use from the main thread.
 final class Pairer: ObservableObject {
     static let shared = Pairer()
 
     @Published private(set) var running = false
     @Published private(set) var paired = Files.hasPairing
     @Published private(set) var pin: String?
-    /// Tăng mỗi khi có pairing file mới.
+    /// Increases whenever there is a new pairing file.
     @Published private(set) var version = 0
 
     private var handle: OpaquePointer?
@@ -35,7 +35,7 @@ final class Pairer: ObservableObject {
             return created == nil ? VT_ERR : VT_OK
         }
         guard result.0 == VT_OK, let handle = created else {
-            AppLog.shared.add("Ghép đôi: \(result.1)")
+            AppLog.shared.add(L("Pairing: \(result.1)"))
             return
         }
         self.handle = handle
@@ -48,7 +48,7 @@ final class Pairer: ObservableObject {
         net.setTXTRecord(NetService.data(fromTXTRecord: Pairer.txt(handle)))
         net.publish()
         service = net
-        AppLog.shared.add("Ghép đôi: đang chờ. Mở Cài đặt > Quyền riêng tư & Bảo mật > Chế độ nhà phát triển > ViTri")
+        AppLog.shared.add(L("Pairing: waiting. Open Settings > Privacy & Security > Developer Mode > ViTri"))
 
         let box = Unmanaged.passRetained(PinBox { code in
             DispatchQueue.main.async { self.pin = code }
@@ -71,7 +71,7 @@ final class Pairer: ObservableObject {
                 self.pin = nil
                 if outcome.0 == VT_OK { self.refresh() }
                 KeepAlive.shared.end()
-                AppLog.shared.add(outcome.0 == VT_OK ? "Ghép đôi xong" : "Ghép đôi lỗi: \(outcome.1)")
+                AppLog.shared.add(outcome.0 == VT_OK ? L("Paired") : L("Pairing failed: \(outcome.1)"))
             }
         }
     }
