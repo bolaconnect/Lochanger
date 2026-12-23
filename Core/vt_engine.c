@@ -108,7 +108,7 @@ struct job {
     char path[1024], ip[64], host[64];
     uint16_t port;
     double lat, lon;
-    int rc, installed;
+    int rc, installed, form;
     char err[600];
 };
 
@@ -139,6 +139,73 @@ static void job_release(struct job *j) {
     }
 }
 
+// Reads dir/name into memory. The caller frees *out.
+static int slurp(const char *dir, const char *name, uint8_t **out, size_t *len) {
+    char path[1200];
+    snprintf(path, sizeof path, "%s/%s", dir, name);
+    *out = NULL;
+    FILE *f = fopen(path, "rb");
+    if (!f) return 0;
+    long size = -1;
+    if (fseek(f, 0, SEEK_END) == 0) size = ftell(f);
+    rewind(f);
+    if (size > 0) *out = malloc((size_t)size);
+    if (*out && fread(*out, 1, (size_t)size, f) != (size_t)size) { free(*out); *out = NULL; }
+    fclose(f);
+    *len = size > 0 ? (size_t)size : 0;
+    return *out != NULL;
+}
+
+// Apple signs a personalized image for one chip, so its ID is needed.
+static int chip_id(vt_session *s, uint64_t *id, char *err, size_t n) {
+    struct LockdowndClientHandle *lockdown = NULL;
+    if (take(lockdownd_connect_rsd(s->adapter, s->handshake, &lockdown), err, n)) return VT_ERR;
+    plist_t value = NULL;
+    int rc = take(lockdownd_get_value(lockdown, "UniqueChipID", NULL, &value), err, n);
+    if (rc == VT_OK) {
+        plist_get_uint_val(value, id);
+        plist_free(value);
+        if (*id == 0) { put(err, n, "could not read the chip ID"); rc = VT_ERR; }
+    }
+    lockdownd_client_free(lockdown);
+    return rc;
+}
+
+static int personalized_installed(vt_session *s, int *installed, char *err, size_t n) {
+    struct ImageMounterHandle *mounter = NULL;
+    if (take(image_mounter_connect_rsd(s->adapter, s->handshake, &mounter), err, n)) return VT_ERR;
+    uint8_t *signature = NULL;
+    size_t len = 0;
+    // The service answers with an error when no image is mounted.
+    struct IdeviceFfiError *e = image_mounter_lookup_image(mounter, "Personalized", &signature, &len);
+    *installed = e == NULL;
+    if (e) idevice_error_free(e);
+    if (signature) idevice_data_free(signature, len);
+    image_mounter_free(mounter);
+    return VT_OK;
+}
+
+static int personalized_install(vt_session *s, const char *dir, char *err, size_t n) {
+    uint8_t *image = NULL, *trust = NULL, *manifest = NULL;
+    size_t il = 0, tl = 0, ml = 0;
+    uint64_t chip = 0;
+    int rc = VT_ERR;
+    struct ImageMounterHandle *mounter = NULL;
+    if (!slurp(dir, "Image.dmg", &image, &il) || !slurp(dir, "Image.dmg.trustcache", &trust, &tl) ||
+        !slurp(dir, "BuildManifest.plist", &manifest, &ml)) {
+        put(err, n, "disk image files are missing");
+    } else if (chip_id(s, &chip, err, n) == VT_OK &&
+               take(image_mounter_connect_rsd(s->adapter, s->handshake, &mounter), err, n) == VT_OK) {
+        rc = take(image_mounter_mount_personalized_rsd(mounter, s->adapter, s->handshake, image, il, trust, tl,
+                                                       manifest, ml, NULL, chip), err, n);
+        image_mounter_free(mounter);
+    }
+    free(image);
+    free(trust);
+    free(manifest);
+    return rc;
+}
+
 static int do_op(struct job *j) {
     vt_session *s = j->s;
     char *err = j->err;
@@ -158,6 +225,7 @@ static int do_op(struct job *j) {
         return rc;
     }
     case OP_DDI_CHECK: {
+        if (j->form == VT_DDI_PERSONALIZED) return personalized_installed(s, &j->installed, err, n);
         struct InstalledCryptexC *c = NULL;
         int rc = take(cryptexd_installed_ddi(s->adapter, s->handshake, &c), err, n);
         j->installed = c != NULL;
@@ -165,6 +233,7 @@ static int do_op(struct job *j) {
         return rc;
     }
     case OP_DDI_INSTALL: {
+        if (j->form == VT_DDI_PERSONALIZED) return personalized_install(s, j->path, err, n);
         struct Cryptex1AssetsHandle *assets = NULL;
         if (take(cryptex1_assets_load(j->path, &assets), err, n)) return VT_ERR;
         int rc = take(cryptexd_install_ddi(s->adapter, s->handshake, assets, NULL), err, n);
@@ -265,14 +334,19 @@ int vt_open_tunnel(vt_session *s, const char *path, const char *host, const char
     return run(j, timeout_ms, NULL, err, errlen);
 }
 
-int vt_ddi_installed(vt_session *s, int *installed, int timeout_ms, char *err, size_t errlen) {
+int vt_ddi_installed(vt_session *s, int form, int *installed, int timeout_ms, char *err, size_t errlen) {
     if (installed) *installed = 0;
-    return run(new_job(s, OP_DDI_CHECK), timeout_ms, installed, err, errlen);
+    struct job *j = new_job(s, OP_DDI_CHECK);
+    if (j) j->form = form;
+    return run(j, timeout_ms, installed, err, errlen);
 }
 
-int vt_ddi_install(vt_session *s, const char *dir, int timeout_ms, char *err, size_t errlen) {
+int vt_ddi_install(vt_session *s, int form, const char *dir, int timeout_ms, char *err, size_t errlen) {
     struct job *j = new_job(s, OP_DDI_INSTALL);
-    if (j) snprintf(j->path, sizeof j->path, "%s", dir);
+    if (j) {
+        j->form = form;
+        snprintf(j->path, sizeof j->path, "%s", dir);
+    }
     return run(j, timeout_ms, NULL, err, errlen);
 }
 

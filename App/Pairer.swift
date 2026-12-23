@@ -4,6 +4,13 @@ import Foundation
 /// Lets the iPhone pair with this app (iOS 27 or later). Use from the main thread.
 final class Pairer: ObservableObject {
     static let shared = Pairer()
+    static let computerTool = URL(string: "https://iloader.app")!
+
+    /// Older versions can only use a pairing file made on a computer.
+    static var onDevice: Bool {
+        if #available(iOS 27.0, *) { return true }
+        return false
+    }
 
     @Published private(set) var running = false
     @Published private(set) var paired = Files.hasPairing

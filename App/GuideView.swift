@@ -33,10 +33,16 @@ struct GuideView: View {
                 DisclosureGroup(isExpanded: $setupOpen) {
                     step(1, L("Turn on Wi-Fi, then allow Local Network and Location for Lochanger."))
                     link(L("Open Lochanger's permissions"), "hand.raised.fill", SystemLink.app)
-                    step(2, L("In Lochanger, open Settings > Connection and tap Pair on this iPhone."))
-                    step(3, L("In iPhone Settings, go to Privacy & Security > Developer Mode and pair with Lochanger."))
-                    link(L("Open the Settings app"), "gear", SystemLink.settings)
-                    text(L("If Settings opens on another page, go back to the main list and search for Developer Mode."))
+                    if Pairer.onDevice {
+                        step(2, L("In Lochanger, open Settings > Connection and tap Pair on this iPhone."))
+                        step(3, L("In iPhone Settings, go to Privacy & Security > Developer Mode and pair with Lochanger."))
+                        link(L("Open the Settings app"), "gear", SystemLink.settings)
+                        text(L("If Settings opens on another page, go back to the main list and search for Developer Mode."))
+                    } else {
+                        step(2, L("Turn on Developer Mode in iPhone Settings > Privacy & Security, then connect the iPhone to a computer."))
+                        step(3, L("Make an RPPairing file with iLoader, send it to this iPhone, then import it in Settings > Connection."))
+                        link(L("Get iLoader for your computer"), "desktopcomputer") { UIApplication.shared.open(Pairer.computerTool) }
+                    }
                     step(4, L("Come back and allow the VPN. When the status shows Ready, you can set a location."))
                 } label: { title(L("First setup"), "checklist") }
             } footer: {

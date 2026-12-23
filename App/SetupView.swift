@@ -27,9 +27,17 @@ struct SetupView: View {
                             .font(.footnote).foregroundStyle(.secondary)
                         Button(L("Cancel pairing"), role: .destructive) { pairer.cancel() }
                     } else {
-                        Button(pairer.paired ? L("Pair again") : L("Pair on this iPhone")) {
-                            engine.disconnect()
-                            pairer.start()
+                        if Pairer.onDevice {
+                            Button(pairer.paired ? L("Pair again") : L("Pair on this iPhone")) {
+                                engine.disconnect()
+                                pairer.start()
+                            }
+                        } else {
+                            Text(L("Pairing on the device needs iOS 27. On this version, make an RPPairing file with iLoader on a computer, send it to this iPhone and import it."))
+                                .font(.subheadline)
+                            Link(destination: Pairer.computerTool) {
+                                Label(L("Get iLoader for your computer"), systemImage: "desktopcomputer")
+                            }
                         }
                         Button(L("Import a pairing file")) { importing = true }
                     }

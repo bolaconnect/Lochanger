@@ -8,7 +8,7 @@
 
 [![Release](https://img.shields.io/github/v/release/bolaconnect/Lochanger?label=release&color=C9256F)](https://github.com/bolaconnect/Lochanger/releases/latest)
 [![Build](https://github.com/bolaconnect/Lochanger/actions/workflows/build.yml/badge.svg)](https://github.com/bolaconnect/Lochanger/actions/workflows/build.yml)
-![iOS 27](https://img.shields.io/badge/iOS-27-0A6CFF)
+![iOS 17.4 or later](https://img.shields.io/badge/iOS-17.4%2B-0A6CFF)
 ![English and Vietnamese](https://img.shields.io/badge/languages-EN%20%7C%20VI-555)
 
 **English** | [Tiếng Việt](README.vi.md)
@@ -39,13 +39,35 @@ Lochanger changes the location that iOS reports to your apps. It uses the same d
 | **Use GPX** | Open a GPX file as a route, or export the current one |
 | **Know where you are** | Blue is always your real location. Pink is always the simulated one |
 
+## Supported iOS versions
+
+| iOS | Pairing | Developer disk image | Design | Status |
+| --- | --- | --- | --- | --- |
+| **27** | On the iPhone | Automatic | Liquid Glass | Used on a real device |
+| **26.4 to 26.x** | File made on a computer | Automatic | Liquid Glass | Not tested yet |
+| **26.0 to 26.3** | File made on a computer | Automatic, older format | Liquid Glass | Not tested yet |
+| **17.4 to 18.x** | File made on a computer | Automatic, older format | Blurred cards | Not tested yet |
+| **17.3 or earlier** | Not supported | | | Cannot be installed |
+
+If you use a version marked as not tested, please [report](https://github.com/bolaconnect/Lochanger/issues) how it goes.
+
+### Pairing before iOS 27
+
+These versions cannot pair on the device, so a computer is needed once:
+
+1. Turn on Developer Mode in Settings > Privacy & Security and connect the iPhone to a computer.
+2. Make an **RPPairing** file with [iLoader](https://iloader.app). A Lockdown pairing file does not work.
+3. Send the file to the iPhone. In Lochanger, open Settings > Connection and tap **Import a pairing file**.
+
+Changing the iPhone passcode makes the file stop working. Make a new one when that happens.
+
 ## Install
 
-You need **iOS 27**, **Developer Mode** turned on, and a signing tool such as ESign with a certificate that has the **Network Extension** entitlement.
+You need **Developer Mode** turned on, and a signing tool such as ESign with a certificate that has the **Network Extension** entitlement.
 
 1. **Sign and install.** Download `Lochanger.ipa`, keep the `TunnelProv` extension, then sign and install it.
 2. **Allow access.** Turn on Wi-Fi, open Lochanger, and allow Local Network and Location.
-3. **Pair once.** Tap **Pair on this iPhone**. Then open Settings > Privacy & Security > Developer Mode and pair with Lochanger.
+3. **Pair once.** On iOS 27, tap **Pair on this iPhone**. Then open Settings > Privacy & Security > Developer Mode and pair with Lochanger. On older versions, [import a pairing file](#pairing-before-ios-27).
 4. **Allow the VPN.** Return to the app and accept the VPN configuration.
 5. **Go.** When the status shows **Ready**, pick a place and tap **Set here**.
 
@@ -54,7 +76,6 @@ You need **iOS 27**, **Developer Mode** turned on, and a signing tool such as ES
 
 - If you change the bundle ID, the extension must be `<app bundle ID>.tunnel`.
 - Without the entitlement, turn off **Use Lochanger's built-in VPN** in Settings > Connection and use LocalDevVPN instead.
-- On iOS 26.4 or later you cannot pair on the device, but you can import an existing RPPairing file.
 
 </details>
 
@@ -82,7 +103,7 @@ The VPN never leaves your iPhone. It only sends packets for one private address 
 | iOS is blocking the connection | Add the shortcut above, or turn Airplane Mode on for a few seconds and then off |
 | The VPN does not start | Check that the certificate has the Network Extension entitlement |
 | It stopped working after a restart | Connect once with Internet on, so the disk image can be mounted again |
-| Pairing fails after a passcode change | Pair again |
+| Pairing fails after a passcode change | Pair again, or import a new pairing file |
 | Something else | Open Settings > Connection > Connection log and attach it to an [issue](https://github.com/bolaconnect/Lochanger/issues) |
 
 To stop, tap **Use real GPS**, or swipe the app away. Swiping it away also turns off its VPN.

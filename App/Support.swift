@@ -66,21 +66,24 @@ enum Files {
     }
 }
 
-/// Cryptex form of the Developer Disk Image, for iOS 26.4 or later.
+/// Apple's Developer Disk Image, in the form that this iOS version accepts.
 enum DDI {
-    private static let names = [
-        "BuildManifest.plist", "Image.dmg", "Image.dmg.trustcache",
-        "Image.dmg.cryptex_info", "Image.dmg.root_hash",
-    ]
-    private static let base =
-        "https://github.com/doronz88/DeveloperDiskImage/raw/refs/heads/main/PersonalizedImages/Xcode_iOS_DDI_Cryptex/"
+    private static let folder = "https://github.com/doronz88/DeveloperDiskImage/raw/refs/heads/main/PersonalizedImages/"
 
-    static var supported: Bool {
-        if #available(iOS 26.4, *) { return true }
-        return false
+    static var form: Int32 {
+        if #available(iOS 26.4, *) { return VT_DDI_CRYPTEX }
+        return VT_DDI_PERSONALIZED
     }
 
-    private static var marker: URL { Files.ddi.appendingPathComponent("done") }
+    private static var cryptex: Bool { form == VT_DDI_CRYPTEX }
+    private static var base: String { folder + (cryptex ? "Xcode_iOS_DDI_Cryptex/" : "Xcode_iOS_DDI_Personalized/") }
+    private static var names: [String] {
+        ["BuildManifest.plist", "Image.dmg", "Image.dmg.trustcache"]
+            + (cryptex ? ["Image.dmg.cryptex_info", "Image.dmg.root_hash"] : [])
+    }
+
+    /// Named after the form, so an iOS update that needs the other form downloads it again.
+    private static var marker: URL { Files.ddi.appendingPathComponent(cryptex ? "done-cryptex" : "done-personalized") }
     static var ready: Bool { FileManager.default.fileExists(atPath: marker.path) }
 
     /// Blocks until the download finishes. Do not call from the main thread.

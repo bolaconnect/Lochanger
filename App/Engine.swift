@@ -313,12 +313,8 @@ final class Engine: ObservableObject {
     }
 
     private func mountDDI() -> Bool {
-        guard DDI.supported else {
-            drop(L("Mounting the disk image automatically needs iOS 26.4 or later"))
-            return false
-        }
         var installed: Int32 = 0
-        let check = withError { vt_ddi_installed(session, &installed, 15000, $0, $1) }
+        let check = withError { vt_ddi_installed(session, DDI.form, &installed, 15000, $0, $1) }
         if check.0 != VT_OK { log.add(L("Could not check the disk image: \(check.1)")) }
         if check.0 == VT_TIMEOUT {
             drop(L("Disk image check is not responding"))
@@ -340,7 +336,7 @@ final class Engine: ObservableObject {
         for attempt in 1...8 {
             guard stillWanted else { return false }
             show(.connecting, L("Mounting the disk image, Internet required (attempt \(attempt))"))
-            let result = withError { vt_ddi_install(session, Files.ddi.path, 120000, $0, $1) }
+            let result = withError { vt_ddi_install(session, DDI.form, Files.ddi.path, 120000, $0, $1) }
             if result.0 == VT_OK {
                 log.add(L("Disk image mounted"))
                 return true

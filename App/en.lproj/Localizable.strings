@@ -78,7 +78,6 @@
 "Map" = "Map";
 "Map style" = "Map style";
 "Motorbike" = "Motorbike";
-"Mounting the disk image automatically needs iOS 26.4 or later" = "Mounting the disk image automatically needs iOS 26.4 or later";
 "Mounting the disk image, Internet required (attempt %lld)" = "Mounting the disk image, Internet required (attempt %lld)";
 "Move to group" = "Move to group";
 "Move with joystick" = "Move with joystick";
@@ -246,3 +245,7 @@
 "Appearance" = "Appearance";
 "Light" = "Light";
 "Dark" = "Dark";
+"Pairing on the device needs iOS 27. On this version, make an RPPairing file with iLoader on a computer, send it to this iPhone and import it." = "Pairing on the device needs iOS 27. On this version, make an RPPairing file with iLoader on a computer, send it to this iPhone and import it.";
+"Get iLoader for your computer" = "Get iLoader for your computer";
+"Turn on Developer Mode in iPhone Settings > Privacy & Security, then connect the iPhone to a computer." = "Turn on Developer Mode in iPhone Settings > Privacy & Security, then connect the iPhone to a computer.";
+"Make an RPPairing file with iLoader, send it to this iPhone, then import it in Settings > Connection." = "Make an RPPairing file with iLoader, send it to this iPhone, then import it in Settings > Connection.";

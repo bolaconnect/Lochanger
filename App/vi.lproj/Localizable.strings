@@ -78,7 +78,6 @@
 "Map" = "Bản đồ";
 "Map style" = "Kiểu bản đồ";
 "Motorbike" = "Xe máy";
-"Mounting the disk image automatically needs iOS 26.4 or later" = "Bản này chỉ tự mount DDI trên iOS 26.4 trở lên";
 "Mounting the disk image, Internet required (attempt %lld)" = "Đang mount DDI, cần Internet (lần %lld)";
 "Move to group" = "Chuyển nhóm";
 "Move with joystick" = "Đi bằng cần điều khiển";
@@ -246,3 +245,7 @@
 "Appearance" = "Giao diện";
 "Light" = "Sáng";
 "Dark" = "Tối";
+"Pairing on the device needs iOS 27. On this version, make an RPPairing file with iLoader on a computer, send it to this iPhone and import it." = "Ghép đôi ngay trên máy cần iOS 27. Với bản này, tạo file RPPairing bằng iLoader trên máy tính, gửi sang iPhone rồi nhập vào đây.";
+"Get iLoader for your computer" = "Tải iLoader cho máy tính";
+"Turn on Developer Mode in iPhone Settings > Privacy & Security, then connect the iPhone to a computer." = "Bật Chế độ nhà phát triển trong Cài đặt iPhone > Quyền riêng tư & Bảo mật, rồi nối iPhone với máy tính.";
+"Make an RPPairing file with iLoader, send it to this iPhone, then import it in Settings > Connection." = "Tạo file RPPairing bằng iLoader, gửi sang iPhone, rồi nhập ở Cài đặt > Kết nối.";

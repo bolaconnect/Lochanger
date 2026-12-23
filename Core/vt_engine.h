@@ -24,8 +24,11 @@ vt_session *vt_session_create(void);
 void vt_session_release(vt_session *s);
 int vt_open_tunnel(vt_session *s, const char *pairing_path, const char *host, const char *ip,
                    uint16_t port, int timeout_ms, char *err, size_t errlen);
-int vt_ddi_installed(vt_session *s, int *installed, int timeout_ms, char *err, size_t errlen);
-int vt_ddi_install(vt_session *s, const char *dir, int timeout_ms, char *err, size_t errlen);
+// Two forms of Apple's developer disk image: cryptex on iOS 26.4 or later, personalized before that.
+#define VT_DDI_PERSONALIZED 0
+#define VT_DDI_CRYPTEX 1
+int vt_ddi_installed(vt_session *s, int form, int *installed, int timeout_ms, char *err, size_t errlen);
+int vt_ddi_install(vt_session *s, int form, const char *dir, int timeout_ms, char *err, size_t errlen);
 int vt_open_location(vt_session *s, int timeout_ms, char *err, size_t errlen);
 int vt_set_location(vt_session *s, double lat, double lon, int timeout_ms, char *err, size_t errlen);
 int vt_clear_location(vt_session *s, int timeout_ms, char *err, size_t errlen);

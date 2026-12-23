@@ -1,3 +1,8 @@
+## 0.6.4
+
+- iOS 17.4 to 26.3: Lochanger now downloads and mounts the older disk image by itself
+- Before iOS 27, the app explains how to make a pairing file on a computer instead of offering on-device pairing
+
 ## 0.6.3
 
 - Change the language in Lochanger's own settings, without restarting

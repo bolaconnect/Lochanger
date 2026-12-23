@@ -8,7 +8,7 @@
 
 [![Phiên bản](https://img.shields.io/github/v/release/bolaconnect/Lochanger?label=release&color=C9256F)](https://github.com/bolaconnect/Lochanger/releases/latest)
 [![Build](https://github.com/bolaconnect/Lochanger/actions/workflows/build.yml/badge.svg)](https://github.com/bolaconnect/Lochanger/actions/workflows/build.yml)
-![iOS 27](https://img.shields.io/badge/iOS-27-0A6CFF)
+![Từ iOS 17.4](https://img.shields.io/badge/iOS-17.4%2B-0A6CFF)
 ![Tiếng Anh và tiếng Việt](https://img.shields.io/badge/languages-EN%20%7C%20VI-555)
 
 [English](README.md) | **Tiếng Việt**
@@ -39,13 +39,35 @@ Lochanger thay đổi vị trí mà iOS báo cho các app. App dùng đúng kên
 | **Dùng GPX** | Mở file GPX làm tuyến đường, hoặc xuất tuyến hiện tại |
 | **Không nhầm lẫn** | Màu xanh luôn là vị trí thật. Màu hồng luôn là vị trí giả lập |
 
+## Hỗ trợ phiên bản iOS nào
+
+| iOS | Ghép đôi | Disk image nhà phát triển | Giao diện | Tình trạng |
+| --- | --- | --- | --- | --- |
+| **27** | Ngay trên iPhone | Tự động | Kính lỏng | Đã dùng trên máy thật |
+| **26.4 đến 26.x** | File tạo trên máy tính | Tự động | Kính lỏng | Chưa thử |
+| **26.0 đến 26.3** | File tạo trên máy tính | Tự động, định dạng cũ | Kính lỏng | Chưa thử |
+| **17.4 đến 18.x** | File tạo trên máy tính | Tự động, định dạng cũ | Thẻ nền mờ | Chưa thử |
+| **17.3 trở xuống** | Không hỗ trợ | | | Không cài được |
+
+Nếu bạn dùng bản ghi "Chưa thử", hãy [báo lại](https://github.com/bolaconnect/Lochanger/issues) kết quả giúp nhé.
+
+### Ghép đôi trên bản dưới iOS 27
+
+Các bản này không tự ghép đôi trên máy được, nên cần máy tính một lần:
+
+1. Bật Chế độ nhà phát triển trong Cài đặt > Quyền riêng tư & Bảo mật, rồi nối iPhone với máy tính.
+2. Tạo file **RPPairing** bằng [iLoader](https://iloader.app). File loại Lockdown không dùng được.
+3. Gửi file sang iPhone. Trong Lochanger, mở Cài đặt > Kết nối rồi bấm **Nhập pairing file có sẵn**.
+
+Đổi mật mã iPhone thì file cũ hết tác dụng, khi đó tạo file mới.
+
 ## Cài đặt
 
-Bạn cần **iOS 27**, đã bật **Chế độ nhà phát triển**, và công cụ ký như ESign với chứng chỉ có quyền **Network Extension**.
+Bạn cần bật **Chế độ nhà phát triển**, và công cụ ký như ESign với chứng chỉ có quyền **Network Extension**.
 
 1. **Ký và cài.** Tải `Lochanger.ipa`, giữ extension `TunnelProv`, rồi ký và cài.
 2. **Cho phép truy cập.** Bật Wi-Fi, mở Lochanger, cho phép Mạng cục bộ và Vị trí.
-3. **Ghép đôi một lần.** Bấm **Ghép đôi trên máy này**. Sau đó mở Cài đặt > Quyền riêng tư & Bảo mật > Chế độ nhà phát triển để ghép với Lochanger.
+3. **Ghép đôi một lần.** Trên iOS 27, bấm **Ghép đôi trên máy này**. Sau đó mở Cài đặt > Quyền riêng tư & Bảo mật > Chế độ nhà phát triển để ghép với Lochanger. Bản cũ hơn thì [nhập pairing file](#ghép-đôi-trên-bản-dưới-ios-27).
 4. **Cho phép VPN.** Quay lại app và chấp nhận cấu hình VPN.
 5. **Dùng thôi.** Khi trạng thái là **Sẵn sàng**, chọn một nơi rồi bấm **Đặt ở đây**.
 
@@ -54,7 +76,6 @@ Bạn cần **iOS 27**, đã bật **Chế độ nhà phát triển**, và công
 
 - Nếu đổi bundle ID thì extension phải là `<bundle ID app>.tunnel`.
 - Nếu không có quyền này, tắt **Dùng VPN có sẵn trong Lochanger** ở Cài đặt > Kết nối và dùng LocalDevVPN.
-- Từ iOS 26.4, máy không tự ghép đôi được nhưng có thể nhập file RPPairing có sẵn.
 
 </details>
 
@@ -82,7 +103,7 @@ VPN không đi ra khỏi iPhone. Nó chỉ chuyển gói tin gửi tới một �
 | iOS đang chặn kết nối | Thêm phím tắt ở trên, hoặc bật chế độ máy bay vài giây rồi tắt |
 | VPN không bật | Kiểm tra chứng chỉ có quyền Network Extension |
 | Khởi động lại máy xong không dùng được | Kết nối một lần lúc có Internet để app mount lại disk image |
-| Đổi mật mã xong không kết nối được | Ghép đôi lại |
+| Đổi mật mã xong không kết nối được | Ghép đôi lại, hoặc nhập pairing file mới |
 | Lỗi khác | Mở Cài đặt > Kết nối > Nhật ký kết nối và đính kèm vào [issue](https://github.com/bolaconnect/Lochanger/issues) |
 
 Muốn dừng, bấm **Về GPS thật** hoặc vuốt tắt app. Vuốt tắt cũng tắt luôn VPN của app.

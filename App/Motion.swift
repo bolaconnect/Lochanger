@@ -2,6 +2,7 @@ import Combine
 import CoreLocation
 import Foundation
 import MapKit
+import UIKit
 
 enum Travel: String, CaseIterable, Identifiable {
     case walk, bike, motorbike, car
@@ -20,7 +21,8 @@ enum Travel: String, CaseIterable, Identifiable {
         switch self {
         case .walk: return "figure.walk"
         case .bike: return "bicycle"
-        case .motorbike: return "motorcycle"
+        // The motorcycle symbol does not exist on every supported version.
+        case .motorbike: return UIImage(systemName: "motorcycle") == nil ? "scooter" : "motorcycle"
         case .car: return "car.fill"
         }
     }
