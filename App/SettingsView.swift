@@ -73,7 +73,7 @@ struct SettingsView: View {
                     Text(L("Language, Local Network, Location and Notifications for Lochanger."))
                 }
                 Section {
-                    Link(destination: URL(string: "https://github.com/bolaconnect/Emulater-GPS")!) {
+                    Link(destination: URL(string: "https://github.com/bolaconnect/Lochanger")!) {
                         LabeledContent("Lochanger \(Updates.current)", value: "bolaconnect")
                     }
                 }

@@ -4,7 +4,7 @@
 
 Lochanger giả lập vị trí GPS ngay trên iPhone. App dùng đúng kênh dành cho nhà phát triển mà Simulate Location của Xcode dùng, không cần jailbreak và không cần máy tính sau khi cài.
 
-**[Tải IPA mới nhất](https://github.com/bolaconnect/Emulater-GPS/releases/latest/download/Lochanger.ipa)** hoặc xem [tất cả phiên bản](https://github.com/bolaconnect/Emulater-GPS/releases).
+**[Tải IPA mới nhất](https://github.com/bolaconnect/Lochanger/releases/latest/download/Lochanger.ipa)** hoặc xem [tất cả phiên bản](https://github.com/bolaconnect/Lochanger/releases).
 
 ## Tính năng
 

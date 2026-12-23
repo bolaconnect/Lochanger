@@ -4,7 +4,7 @@
 
 Lochanger simulates GPS location directly on your iPhone. It uses the same developer channel as Xcode's Simulate Location, with no jailbreak and no computer after installation.
 
-**[Download the latest IPA](https://github.com/bolaconnect/Emulater-GPS/releases/latest/download/Lochanger.ipa)** or see [all releases](https://github.com/bolaconnect/Emulater-GPS/releases).
+**[Download the latest IPA](https://github.com/bolaconnect/Lochanger/releases/latest/download/Lochanger.ipa)** or see [all releases](https://github.com/bolaconnect/Lochanger/releases).
 
 ## Features
 
