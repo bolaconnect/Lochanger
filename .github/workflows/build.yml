@@ -1,0 +1,77 @@
+name: Build IPA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  # Commit có bản vá kết nối cho iOS 27.2 (chưa có trong bản phát hành 0.1.68).
+  IDEVICE_COMMIT: 49e95846aede47a819177fcd51fcfbf92f1087a1
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache idevice
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: Vendor
+          key: idevice-${{ env.IDEVICE_COMMIT }}-v1
+
+      - name: Build idevice
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          git init -q /tmp/idevice
+          cd /tmp/idevice
+          git fetch -q --depth 1 https://github.com/jkcoxson/idevice "$IDEVICE_COMMIT"
+          git checkout -q FETCH_HEAD
+          rustup update stable
+          rustup default stable
+          rustup target add aarch64-apple-ios
+          cd ffi
+          export BINDGEN_EXTRA_CLANG_ARGS="--sysroot=$(xcrun --sdk iphoneos --show-sdk-path)"
+          export IPHONEOS_DEPLOYMENT_TARGET=17.4
+          cargo rustc --release --locked --lib --crate-type staticlib --target aarch64-apple-ios
+          mkdir -p "$GITHUB_WORKSPACE/Vendor/lib" "$GITHUB_WORKSPACE/Vendor/include"
+          cp ../target/aarch64-apple-ios/release/libidevice_ffi.a "$GITHUB_WORKSPACE/Vendor/lib/"
+          cp idevice.h "$GITHUB_WORKSPACE/Vendor/include/"
+
+      - name: Build app
+        run: |
+          set -euo pipefail
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -version
+          xcodebuild -project ViTri.xcodeproj -scheme ViTri -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee build.log | grep -E 'error:|warning: unre|BUILD|ld:|Undefined' || true
+          test -d build/Build/Products/Release-iphoneos/ViTri.app/PlugIns/TunnelProv.appex
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/ViTri.app Payload/
+          # Ký tạm để công cụ ký đọc được quyền cần thiết. ESign sẽ ký lại.
+          codesign -f -s - --entitlements Tunnel/Tunnel.entitlements Payload/ViTri.app/PlugIns/TunnelProv.appex
+          codesign -f -s - --entitlements App/ViTri.entitlements Payload/ViTri.app
+          zip -qry ViTri.ipa Payload
+          ls -lh ViTri.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ViTri-ipa
+          path: ViTri.ipa
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
