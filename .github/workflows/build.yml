@@ -10,7 +10,7 @@ env:
   IDEVICE_COMMIT: 49e95846aede47a819177fcd51fcfbf92f1087a1
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +20,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: Vendor
-          key: idevice-${{ env.IDEVICE_COMMIT }}-v1
+          key: idevice-${{ env.IDEVICE_COMMIT }}-v2
 
       - name: Build idevice
         if: steps.cache.outputs.cache-hit != 'true'
