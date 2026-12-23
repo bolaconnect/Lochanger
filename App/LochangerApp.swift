@@ -22,7 +22,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 struct LochangerApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
-    init() { vt_init() }
+    init() {
+        // Load the chosen language before any text is created.
+        _ = Language.shared
+        vt_init()
+    }
 
     var body: some Scene {
         WindowGroup { MapScreen().tint(Theme.fake) }

@@ -166,7 +166,7 @@ enum Geo {
     private static func lookUp(_ coordinate: CLLocationCoordinate2D, id: Int, attempt: Int,
                                done: @escaping (String, String) -> Void) {
         let location = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
-        geocoder.reverseGeocodeLocation(location, preferredLocale: .current) { marks, _ in
+        geocoder.reverseGeocodeLocation(location, preferredLocale: Language.locale) { marks, _ in
             DispatchQueue.main.async {
                 guard id == request else { return }
                 guard let mark = marks?.first, let name = mark.name ?? mark.locality ?? mark.country else {
@@ -188,7 +188,7 @@ enum Geo {
     static func distanceText(_ a: CLLocationCoordinate2D, _ b: CLLocationCoordinate2D) -> String {
         let meters = CLLocation(latitude: a.latitude, longitude: a.longitude)
             .distance(from: CLLocation(latitude: b.latitude, longitude: b.longitude))
-        let locale = Locale.current
+        let locale = Language.locale
         if meters < 1000 { return String(format: "%.0f m", locale: locale, meters) }
         if meters < 100_000 { return String(format: "%.1f km", locale: locale, meters / 1000) }
         let whole = NumberFormatter()

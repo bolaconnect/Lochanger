@@ -136,7 +136,7 @@ struct MovePanel: View {
 enum MotionText {
     static func distance(_ meters: Double) -> String {
         meters < 1000 ? "\(Int(meters)) m"
-            : String(format: "%.1f km", locale: .current, meters / 1000)
+            : String(format: "%.1f km", locale: Language.locale, meters / 1000)
     }
 
     static func time(_ meters: Double, speed: Double) -> String {

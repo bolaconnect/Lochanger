@@ -118,6 +118,12 @@ final class Engine: ObservableObject {
         poke()
     }
 
+    /// Redraws the status text after a language change. The connecting text updates by itself.
+    func refreshDetail() {
+        if phase == .connected { detail = L("Connected") }
+        if phase == .off { detail = L("Not connected") }
+    }
+
     private func poke() {
         condition.lock()
         wake = true

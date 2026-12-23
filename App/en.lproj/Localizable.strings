@@ -225,7 +225,6 @@
 "Apps can detect simulated locations, and some services restrict accounts for it." = "Apps can detect simulated locations, and some services restrict accounts for it.";
 "Guide" = "Guide";
 "Open iPhone Settings" = "Open iPhone Settings";
-"Language, Local Network, Location and Notifications for Lochanger." = "Language, Local Network, Location and Notifications for Lochanger.";
 "Get the shortcut" = "Get the shortcut";
 "Add the shortcut %@ and keep its name, then try again." = "Add the shortcut %@ and keep its name, then try again.";
 "Get the shortcut and add it. It already runs by itself when Lochanger opens." = "Get the shortcut and add it. It already runs by itself when Lochanger opens.";
@@ -241,3 +240,6 @@
 "Connection lost: %@" = "Connection lost: %@";
 "Open the Settings app" = "Open the Settings app";
 "If Settings opens on another page, go back to the main list and search for Developer Mode." = "If Settings opens on another page, go back to the main list and search for Developer Mode.";
+"Language" = "Language";
+"Same as iPhone" = "Same as iPhone";
+"Local Network, Location and Notifications for Lochanger." = "Local Network, Location and Notifications for Lochanger.";

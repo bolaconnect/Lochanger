@@ -298,6 +298,3 @@ enum Notifier {
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
     }
 }
-
-/// Localized text. English is the source language; translations live in *.lproj.
-func L(_ key: String.LocalizationValue) -> String { String(localized: key) }

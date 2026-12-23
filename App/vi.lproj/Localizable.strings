@@ -225,7 +225,6 @@
 "Apps can detect simulated locations, and some services restrict accounts for it." = "Các app có thể phát hiện vị trí giả lập, và một số dịch vụ có thể hạn chế tài khoản vì việc này.";
 "Guide" = "Hướng dẫn";
 "Open iPhone Settings" = "Mở Cài đặt iPhone";
-"Language, Local Network, Location and Notifications for Lochanger." = "Ngôn ngữ, Mạng cục bộ, Vị trí và Thông báo của Lochanger.";
 "Get the shortcut" = "Lấy phím tắt";
 "Add the shortcut %@ and keep its name, then try again." = "Thêm phím tắt %@ và giữ nguyên tên, rồi thử lại.";
 "Get the shortcut and add it. It already runs by itself when Lochanger opens." = "Lấy phím tắt và thêm vào máy. Nó đã được đặt sẵn để tự chạy khi mở Lochanger.";
@@ -241,3 +240,6 @@
 "Connection lost: %@" = "Mất kết nối: %@";
 "Open the Settings app" = "Mở app Cài đặt";
 "If Settings opens on another page, go back to the main list and search for Developer Mode." = "Nếu Cài đặt mở ra trang khác, quay về danh sách chính rồi tìm Chế độ nhà phát triển.";
+"Language" = "Ngôn ngữ";
+"Same as iPhone" = "Theo iPhone";
+"Local Network, Location and Notifications for Lochanger." = "Mạng cục bộ, Vị trí và Thông báo của Lochanger.";

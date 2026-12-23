@@ -39,6 +39,7 @@ struct MapScreen: View {
     @State private var statusOpen = true
     @State private var showHint = false
     @ObservedObject private var updates = Updates.shared
+    @ObservedObject private var language = Language.shared
     @ObservedObject private var reconnect = Reconnect.shared
     @StateObject private var plan = RoutePlan()
     @AppStorage("travel") private var travel = Travel.motorbike
@@ -307,6 +308,7 @@ struct MapScreen: View {
                     browse
                 }
             }
+            .id(language.choice)
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())

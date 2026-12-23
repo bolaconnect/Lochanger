@@ -29,6 +29,7 @@ struct SettingsView: View {
     @ObservedObject private var store = PlaceStore.shared
     @ObservedObject private var automation = Automation.shared
     @ObservedObject private var updates = Updates.shared
+    @ObservedObject private var language = Language.shared
     @AppStorage("mapLook") private var look = MapLook.standard
 
     var body: some View {
@@ -63,6 +64,10 @@ struct SettingsView: View {
                     Picker(selection: $look) {
                         ForEach(MapLook.allCases) { Text($0.title).tag($0) }
                     } label: { Label(L("Map style"), systemImage: "map.fill") }
+                    Picker(selection: Binding(get: { language.choice }, set: { language.set($0) })) {
+                        Text(L("Same as iPhone")).tag(Language.system)
+                        ForEach(language.codes, id: \.self) { Text(language.name($0)).tag($0) }
+                    } label: { Label(L("Language"), systemImage: "globe") }
                 }
                 Section {
                     NavigationLink { GuideView() } label: { row(L("Guide"), "book.fill", "") }
@@ -70,7 +75,7 @@ struct SettingsView: View {
                         Label(L("Open iPhone Settings"), systemImage: "gear")
                     }
                 } footer: {
-                    Text(L("Language, Local Network, Location and Notifications for Lochanger."))
+                    Text(L("Local Network, Location and Notifications for Lochanger."))
                 }
                 Section {
                     Link(destination: URL(string: "https://github.com/bolaconnect/Lochanger")!) {
