@@ -2,9 +2,10 @@ name: Build IPA
 on:
   push:
     branches: [main]
+    paths-ignore: [README.md, THIRD_PARTY.txt]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write # để tạo Release
 env:
   # Commit có bản vá kết nối cho iOS 27.2 (chưa có trong bản phát hành 0.1.68).
   IDEVICE_COMMIT: 49e95846aede47a819177fcd51fcfbf92f1087a1
@@ -82,3 +83,20 @@ jobs:
           name: build-log
           path: build.log
           if-no-files-found: ignore
+
+      # Mỗi số phiên bản mới trong project.yml tạo một Release. Phiên bản đã có thì bỏ qua.
+      - name: Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          V=$(sed -n 's/.*MARKETING_VERSION: "\(.*\)"/\1/p' project.yml)
+          test -n "$V"
+          if gh release view "v$V" >/dev/null 2>&1; then
+            echo "Đã có bản v$V, bỏ qua."
+            exit 0
+          fi
+          awk -v v="## $V" '$0==v{on=1;next} /^## /{on=0} on' CHANGELOG.md > notes.md
+          printf '\nFile IPA chưa ký, cần ký bằng ESign hoặc công cụ tương tự. Giữ extension TunnelProv khi ký.\n' >> notes.md
+          gh release create "v$V" ViTri.ipa --target "$GITHUB_SHA" --title "ViTri $V" --notes-file notes.md

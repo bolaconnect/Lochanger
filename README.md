@@ -2,6 +2,12 @@
 
 App giả lập GPS chạy ngay trên iPhone, qua kênh Simulate Location mà Xcode dùng. Dành cho iOS 27. Bản đầu tiên chỉ lo kết nối và đặt vị trí.
 
+## Tải về
+
+Bản mới nhất: https://github.com/bolaconnect/Emulater-GPS/releases/latest
+
+Link tải thẳng: https://github.com/bolaconnect/Emulater-GPS/releases/latest/download/ViTri.ipa
+
 ## Build bằng GitHub Actions
 
 1. Tạo repo mới trên GitHub, nhánh `main`. Repo công khai thì không tốn phút build. Repo riêng tư cũng được, nhưng máy Mac trừ hạn mức nhanh hơn.
