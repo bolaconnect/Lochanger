@@ -2,6 +2,7 @@ import Combine
 import CoreLocation
 import Foundation
 import MapKit
+import SwiftUI
 
 enum PlaceGroup: String, Codable, CaseIterable, Identifiable {
     case home, work, travel, other
@@ -75,6 +76,16 @@ final class PlaceStore: ObservableObject {
         save()
     }
 
+    func places(in group: PlaceGroup) -> [Place] { favorites.filter { ($0.group ?? .other) == group } }
+
+    /// Reorders within one group. Groups keep their fixed order.
+    func move(in group: PlaceGroup, from offsets: IndexSet, to target: Int) {
+        var changed = places(in: group)
+        changed.move(fromOffsets: offsets, toOffset: target)
+        favorites = PlaceGroup.allCases.flatMap { $0 == group ? changed : places(in: $0) }
+        save()
+    }
+
     func icon(_ place: Place) -> String {
         guard let saved = favorites.first(where: { $0.isSame(as: place) }) else { return "clock" }
         return (saved.group ?? .other).icon
@@ -113,6 +124,8 @@ final class PlaceStore: ObservableObject {
     }
 
     private func save() {
+        let grouped = PlaceGroup.allCases.flatMap { places(in: $0) }
+        if grouped != favorites { favorites = grouped }
         let encoder = JSONEncoder()
         UserDefaults.standard.set(try? encoder.encode(favorites), forKey: "favorites")
         UserDefaults.standard.set(try? encoder.encode(recents), forKey: "recents")

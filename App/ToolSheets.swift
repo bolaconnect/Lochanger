@@ -2,15 +2,15 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct TimerSheet: View {
+    var embedded = false
     @ObservedObject private var automation = Automation.shared
     @ObservedObject private var store = PlaceStore.shared
     @ObservedObject private var engine = Engine.shared
     @State private var time = Date()
     @State private var placeID: UUID?
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        SheetShell(embedded: embedded) {
             List {
                 Section(L("Return to real GPS")) {
                     if let end = automation.stopAt {
@@ -53,7 +53,6 @@ struct TimerSheet: View {
             }
             .navigationTitle(L("Timer"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Done")) { dismiss() } } }
         }
     }
 }
@@ -62,6 +61,9 @@ struct DataSheet: View {
     @ObservedObject var plan: RoutePlan
     /// The route being travelled or previewed, if any.
     let path: Path?
+    var embedded = false
+    /// Closes the whole sheet. Defaults to dismissing this screen.
+    var close: (() -> Void)?
     @ObservedObject private var store = PlaceStore.shared
     @State private var importing = false
     @State private var wantsRoute = true
@@ -69,7 +71,7 @@ struct DataSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        SheetShell(embedded: embedded) {
             List {
                 Section(L("Route")) {
                     Button(L("Open GPX file")) {
@@ -93,7 +95,6 @@ struct DataSheet: View {
             }
             .navigationTitle(L("Data"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Done")) { dismiss() } } }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.item]) { read($0) }
         }
     }
@@ -111,7 +112,7 @@ struct DataSheet: View {
                     return
                 }
                 plan.use(points: points, name: url.deletingPathExtension().lastPathComponent)
-                dismiss()
+                if let close = close { close() } else { dismiss() }
             } else {
                 let added = try store.restore(data)
                 message = L("Favorites added: \(added)")

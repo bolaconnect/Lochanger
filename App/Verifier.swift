@@ -28,6 +28,13 @@ final class Verifier: NSObject, ObservableObject, CLLocationManagerDelegate {
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
 
+    /// After simulation stops, forget the simulated point and ask iOS for a fresh fix.
+    func returnedToReal() {
+        if let real = real { reported = real }
+        manager.stopUpdatingLocation()
+        manager.startUpdatingLocation()
+    }
+
     private func moved(from old: CLLocationCoordinate2D?, to new: CLLocation) -> Bool {
         guard let old = old else { return true }
         return new.distance(from: CLLocation(latitude: old.latitude, longitude: old.longitude)) > 1

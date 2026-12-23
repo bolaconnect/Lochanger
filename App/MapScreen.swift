@@ -4,7 +4,7 @@ import SwiftUI
 import UIKit
 
 enum Panel: String, Identifiable {
-    case setup, search, routeStart, timer, data
+    case setup, search, routeStart, settings
     var id: String { rawValue }
 }
 
@@ -36,6 +36,7 @@ struct MapScreen: View {
     @ObservedObject private var store = PlaceStore.shared
     @ObservedObject private var mover = Mover.shared
     @ObservedObject private var automation = Automation.shared
+    @State private var statusOpen = true
     @ObservedObject private var updates = Updates.shared
     @ObservedObject private var reconnect = Reconnect.shared
     @Environment(\.scenePhase) private var scenePhase
@@ -46,19 +47,17 @@ struct MapScreen: View {
     @State private var selected: Place?
     @State private var heading = 0.0
     /// Areas covered by controls, in global coordinates. Taps there never reach the map.
-    @State private var topFrame = CGRect.zero
+    @State private var toolsFrame = CGRect.zero
     @State private var bottomFrame = CGRect.zero
     @State private var panel: Panel?
 
     var body: some View {
         map
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                bottom.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { bottomFrame = $0 }
-            }
+            .safeAreaInset(edge: .bottom, spacing: 0) { bottom }
             .overlay(alignment: .top) { top }
             .sheet(item: $panel) { sheet($0) }
             .sensoryFeedback(.success, trigger: engine.phase == .connected) { _, now in now }
-            .sensoryFeedback(.impact, trigger: verifier.isFake)
+            .sensoryFeedback(.impact, trigger: simulated)
             .onChange(of: pairer.version) { _, _ in
                 if pairer.paired { engine.connect() }
             }
@@ -76,6 +75,12 @@ struct MapScreen: View {
                     engine.connect()
                 }
             }
+            .onChange(of: engine.simulating) { _, simulating in
+                guard !simulating else { return }
+                verifier.returnedToReal()
+                selected = nil
+                if let real = verifier.real { withAnimation { camera = around(real) } }
+            }
             .onOpenURL { reconnect.returned($0) }
             .onChange(of: engine.blocked) { _, blocked in
                 if blocked { reconnect.runIfAllowed() }
@@ -84,9 +89,7 @@ struct MapScreen: View {
                 if phase == .active, engine.blocked { reconnect.runIfAllowed() }
             }
             .alert(L("The shortcut did not run"), isPresented: $reconnect.failed) {
-                Button(L("Open Shortcuts")) {
-                    if let url = URL(string: "shortcuts://") { UIApplication.shared.open(url) }
-                }
+                Button(L("Open Shortcuts")) { SystemLink.shortcuts() }
                 Button(L("Close"), role: .cancel) {}
             } message: {
                 Text(L("Create a shortcut named \(Reconnect.shortcut) that turns cellular data off, waits 3 seconds and turns it on again."))
@@ -110,13 +113,20 @@ struct MapScreen: View {
                 self.panel = nil
                 if let to = plan.to { plan.open(from: place, to: to, travel: travel) }
             }
-        case .timer: TimerSheet()
-        case .data: DataSheet(plan: plan, path: mover.mode == .route ? mover.path : plan.path)
+        case .settings:
+            SettingsView(plan: plan, path: mover.mode == .route ? mover.path : plan.path) { self.panel = nil }
         }
     }
 
-    /// The simulated location shown on the map. While moving, this is the point sent last.
-    private var shown: CLLocationCoordinate2D? { mover.position ?? verifier.reported }
+    /// True only while this app simulates and iOS confirms it. iOS can keep reporting the old point
+    /// for a moment after simulation stops, and that must not be drawn as active.
+    private var simulated: Bool { engine.simulating && verifier.isFake }
+
+    /// The point where the phone is, as far as the user should see. While moving, the point sent last.
+    private var shown: CLLocationCoordinate2D? {
+        if let point = mover.position { return point }
+        return engine.simulating ? verifier.reported : verifier.real ?? verifier.reported
+    }
 
     // MARK: Map
 
@@ -129,7 +139,7 @@ struct MapScreen: View {
                 if mover.mode == .route {
                     MapPolyline(coordinates: mover.path.points).stroke(Theme.fake.opacity(0.75), lineWidth: 6)
                 }
-                if verifier.isFake {
+                if simulated {
                     if let real = verifier.real {
                         if let fake = shown, mover.mode == .idle {
                             MapPolyline(coordinates: [real, fake], contourStyle: .geodesic)
@@ -139,6 +149,10 @@ struct MapScreen: View {
                     }
                     if let fake = shown {
                         Annotation(engine.active?.name ?? L("Simulated location"), coordinate: fake) { FakeMarker(live: true) }
+                    }
+                } else if verifier.isFake {
+                    if let real = verifier.real {
+                        Annotation(L("Real location"), coordinate: real) { RealMarker() }
                     }
                 } else {
                     UserAnnotation()
@@ -151,7 +165,7 @@ struct MapScreen: View {
             .mapControls {}
             .onMapCameraChange { heading = $0.camera.heading }
             .onTapGesture(coordinateSpace: .global) { point in
-                guard !topFrame.contains(point), !bottomFrame.contains(point),
+                guard !toolsFrame.contains(point), !bottomFrame.contains(point),
                       let coordinate = proxy.convert(point, from: .global) else { return }
                 guard mover.mode == .idle else { return }
                 let place = Place(name: L("Selected point"), detail: "", latitude: coordinate.latitude,
@@ -171,55 +185,78 @@ struct MapScreen: View {
         HStack(alignment: .top) {
             Button { panel = .setup } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: statusIcon).foregroundStyle(statusColor).frame(width: 20)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(statusText).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                        if updates.available != nil {
-                            Text(L("Update available")).font(.caption).foregroundStyle(Theme.fake)
-                        }
-                        if let end = automation.stopAt {
-                            Text(L("Stops at \(end.formatted(date: .omitted, time: .shortened))"))
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
+                    Image(systemName: statusIcon).font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(statusColor)
+                        .symbolEffect(.pulse, isActive: engine.phase == .connecting)
+                        .frame(width: 22)
+                    if statusOpen {
+                        Text(statusLine).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                            .lineLimit(1).fixedSize()
+                            .transition(.opacity)
                     }
                 }
-                .padding(.horizontal, 16)
-                .frame(minHeight: 46)
+                .padding(.horizontal, statusOpen ? 16 : 12)
+                .frame(minWidth: 46, minHeight: 46)
                 .contentShape(Capsule())
             }
             .buttonStyle(.plain)
+            .clipShape(Capsule())
             .glass(Capsule(), interactive: true)
+            .accessibilityLabel(statusLine)
             .accessibilityHint(L("Opens connection settings"))
+            // Show the words for 3 seconds after every change, then shrink to the icon.
+            .task(id: statusLine) {
+                withAnimation(.snappy(duration: 0.3)) { statusOpen = true }
+                try? await Task.sleep(for: .seconds(3))
+                guard !Task.isCancelled else { return }
+                withAnimation(.snappy(duration: 0.3)) { statusOpen = false }
+            }
             Spacer()
-            VStack(spacing: 0) {
-                Menu {
-                    Picker(L("Map style"), selection: $look) {
-                        ForEach(MapLook.allCases) { Text($0.title).tag($0) }
+            Button { panel = .settings } label: {
+                toolIcon("gearshape.fill")
+                    .overlay(alignment: .topTrailing) {
+                        if updates.available != nil {
+                            Circle().fill(Theme.fake).frame(width: 10, height: 10).offset(x: -9, y: 9)
+                        }
                     }
-                } label: { toolIcon("square.3.layers.3d") }
-                .accessibilityLabel(L("Map style"))
-                Button { goToReported() } label: { toolIcon("location.fill") }
-                    .accessibilityLabel(L("Go to the location iOS reports"))
-                Button { toggleStick() } label: {
-                    toolIcon(mover.mode == .stick ? "gamecontroller.fill" : "gamecontroller")
-                }
-                .disabled(!pairer.paired || plan.isOpen || shown == nil)
-                .accessibilityLabel(mover.mode == .stick ? L("Turn off joystick") : L("Move with joystick"))
-                Menu {
-                    Button { panel = .timer } label: { Label(L("Timer"), systemImage: "timer") }
-                    Button { panel = .data } label: { Label(L("GPX and backup"), systemImage: "folder") }
-                    if verifier.isFake, verifier.real != nil {
-                        Button { showBoth() } label: { Label(L("Show real and simulated locations"), systemImage: "map") }
-                    }
-                } label: { toolIcon("ellipsis") }
-                .accessibilityLabel(L("More tools"))
             }
             .buttonStyle(.plain)
-            .glass(Capsule(), interactive: true)
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { topFrame = $0 }
+            .glass(Circle(), interactive: true)
+            .accessibilityLabel(updates.available == nil ? L("Settings") : L("Settings, update available"))
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
+    }
+
+    /// Map controls, floating just above the bottom card.
+    private var tools: some View {
+        VStack(spacing: 0) {
+            Menu {
+                Picker(L("Map style"), selection: $look) {
+                    ForEach(MapLook.allCases) { Text($0.title).tag($0) }
+                }
+            } label: { toolIcon("square.3.layers.3d") }
+            .accessibilityLabel(L("Map style"))
+            Button { goToReported() } label: { toolIcon("location.fill") }
+                .accessibilityLabel(L("Go to the location iOS reports"))
+            if simulated, verifier.real != nil {
+                Button { showBoth() } label: { toolIcon("arrow.up.left.and.arrow.down.right") }
+                    .accessibilityLabel(L("Show real and simulated locations"))
+            }
+            Button { toggleStick() } label: {
+                toolIcon(mover.mode == .stick ? "gamecontroller.fill" : "gamecontroller")
+            }
+            .disabled(!pairer.paired || plan.isOpen || shown == nil)
+            .accessibilityLabel(mover.mode == .stick ? L("Turn off joystick") : L("Move with joystick"))
+        }
+        .buttonStyle(.plain)
+        .glass(Capsule(), interactive: true)
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { toolsFrame = $0 }
+    }
+
+    private var statusLine: String {
+        guard let end = automation.stopAt else { return statusText }
+        return statusText + ", " + L("Stops at \(end.formatted(date: .omitted, time: .shortened))")
     }
 
     private func toolIcon(_ name: String) -> some View {
@@ -231,7 +268,11 @@ struct MapScreen: View {
     }
 
     private var statusText: String {
-        if verifier.isFake { return engine.phase == .connected ? L("Simulating") : L("Simulating, reconnecting") }
+        if engine.simulating {
+            if engine.phase != .connected { return L("Reconnecting") }
+            return verifier.isFake ? L("Simulating") : L("Setting location")
+        }
+        if verifier.isFake, engine.phase == .connected { return L("Returning to real GPS") }
         switch engine.phase {
         case .off: return pairer.paired ? L("Not connected") : L("Not paired")
         case .connecting: return L("Connecting")
@@ -240,7 +281,7 @@ struct MapScreen: View {
     }
 
     private var statusIcon: String {
-        if verifier.isFake { return "location.north.circle.fill" }
+        if engine.simulating, engine.phase == .connected { return "location.north.circle.fill" }
         switch engine.phase {
         case .off: return "bolt.slash.fill"
         case .connecting: return "arrow.triangle.2.circlepath"
@@ -250,7 +291,7 @@ struct MapScreen: View {
 
     private var statusColor: Color {
         if engine.phase == .connecting { return Theme.wait }
-        if verifier.isFake { return Theme.fake }
+        if engine.simulating { return Theme.fake }
         return engine.phase == .connected ? Theme.real : .secondary
     }
 
@@ -259,9 +300,6 @@ struct MapScreen: View {
     private var bottom: some View {
         VStack(spacing: 10) {
             if engine.blocked { cellularHint }
-            if mover.mode == .stick {
-                Joystick(heading: heading).frame(maxWidth: .infinity, alignment: .trailing)
-            }
             VStack(alignment: .leading, spacing: 14) {
                 if mover.mode != .idle {
                     MovePanel(mover: mover, title: engine.active?.name ?? L("Moving"))
@@ -276,7 +314,16 @@ struct MapScreen: View {
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
+            .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
             .glass(RoundedRectangle(cornerRadius: 30, style: .continuous))
+        }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { bottomFrame = $0 }
+        // Overlays keep these out of the map's safe area, so the map centre does not shift.
+        .overlay(alignment: .topTrailing) { tools.alignmentGuide(.top) { $0[.bottom] + 10 } }
+        .overlay(alignment: .topLeading) {
+            if mover.mode == .stick {
+                Joystick(heading: heading).alignmentGuide(.top) { $0[.bottom] + 10 }
+            }
         }
         .padding(.horizontal, 12)
         .padding(.bottom, 6)
@@ -337,7 +384,9 @@ struct MapScreen: View {
                     }
                 }
             }
-            .scrollClipDisabled()
+            // Scrolls edge to edge inside the card and is clipped by its rounded shape.
+            .contentMargins(.horizontal, 16, for: .scrollContent)
+            .padding(.horizontal, -16)
         }
     }
 

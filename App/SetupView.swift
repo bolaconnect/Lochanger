@@ -4,7 +4,9 @@ import UniformTypeIdentifiers
 struct SetupView: View {
     @ObservedObject var engine: Engine
     @ObservedObject var pairer: Pairer
-    @ObservedObject private var updates = Updates.shared
+    var embedded = false
+    /// Closes the whole sheet. Defaults to dismissing this screen.
+    var close: (() -> Void)?
     @AppStorage("ownVPN") private var ownVPN = true
     @AppStorage("autoReconnect") private var autoReconnect = false
     @State private var importing = false
@@ -12,21 +14,16 @@ struct SetupView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        SheetShell(embedded: embedded) {
             List {
-                if let version = updates.available {
-                    Section {
-                        Link(destination: Updates.page) {
-                            Label(L("Version \(version) is available. Tap to download"), systemImage: "arrow.down.circle.fill")
-                                .font(.headline)
-                        }
-                    }
-                }
                 Section {
                     step(done: pairer.paired, busy: pairer.running, title: L("Pairing"),
                          detail: pairer.paired ? L("This iPhone trusts Lochanger") : L("You only do this once"))
                     if pairer.running {
                         guide
+                        Button(action: SystemLink.developerMode) {
+                            Label(L("Open Developer Mode"), systemImage: "hammer.fill")
+                        }
                         Button(L("Cancel pairing"), role: .destructive) { pairer.cancel() }
                     } else {
                         Button(pairer.paired ? L("Pair again") : L("Pair on this iPhone")) {
@@ -51,7 +48,7 @@ struct SetupView: View {
                 Section {
                     Toggle(L("Reconnect automatically"), isOn: $autoReconnect)
                     Button(L("Test the shortcut")) {
-                        dismiss()
+                        if let close = close { close() } else { dismiss() }
                         Reconnect.shared.run()
                     }
                 } header: {
@@ -70,15 +67,9 @@ struct SetupView: View {
                 } footer: {
                     Text(L("Turn this off if you want to use LocalDevVPN."))
                 }
-                Section {
-                    Link(destination: URL(string: "https://github.com/bolaconnect/Emulater-GPS")!) {
-                        LabeledContent("Lochanger \(Updates.current)", value: "bolaconnect")
-                    }
-                }
             }
             .navigationTitle(L("Connection"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Done")) { dismiss() } } }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.item]) { result in
                 do {
                     try Files.importPairing(from: result.get())

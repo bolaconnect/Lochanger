@@ -61,18 +61,18 @@ struct QuietButton: ButtonStyle {
 struct FakeMarker: View {
     let live: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var spread = false
 
     var body: some View {
         ZStack {
             if live && !reduceMotion {
-                Circle().stroke(Theme.fake, lineWidth: 2)
-                    .frame(width: 30, height: 30)
-                    .scaleEffect(spread ? 2.6 : 1)
-                    .opacity(spread ? 0 : 0.8)
-                    .animation(.easeOut(duration: 2).repeatForever(autoreverses: false), value: spread)
-                    .onAppear { spread = true }
-                    .onDisappear { spread = false }
+                // Driven by the clock. A repeating animation would also drag the pin across the map.
+                TimelineView(.animation(minimumInterval: 1 / 30)) { context in
+                    let t = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2) / 2
+                    Circle().stroke(Theme.fake, lineWidth: 2)
+                        .frame(width: 30, height: 30)
+                        .scaleEffect(1 + 1.6 * t)
+                        .opacity(0.8 * (1 - t))
+                }
             }
             Circle().fill(live ? Theme.fake : Color.white).frame(width: 30, height: 30)
                 .overlay(Circle().strokeBorder(live ? Color.white : Theme.fake, lineWidth: 3.5))

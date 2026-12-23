@@ -22,7 +22,16 @@ struct SearchSheet: View {
             .safeAreaInset(edge: .top) { field }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("Close")) { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(L("Close")) { dismiss() } }
+                if store.favorites.count > 1 {
+                    ToolbarItem(placement: .primaryAction) {
+                        NavigationLink { FavoritesView() } label: {
+                            Label(L("Arrange favorites"), systemImage: "arrow.up.arrow.down")
+                        }
+                    }
+                }
+            }
             .onAppear { focused = store.favorites.isEmpty && store.recents.isEmpty }
             .onChange(of: text) { _, value in search.update(value) }
             .alert(L("Rename"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {

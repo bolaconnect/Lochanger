@@ -1,3 +1,12 @@
+## 0.6.0
+
+- Arrange favorites by dragging, with groups and renaming in one place
+- Guide in Settings, with buttons that open iPhone Settings and Shortcuts
+- New settings button. Map controls moved down, within reach of your thumb
+- The status is now an icon that opens for 3 seconds when something changes
+- Fixed: the simulated pin and status stayed on screen after returning to real GPS
+- Fixed: favorites and recent places spilled out of the bottom card
+
 ## 0.5.2
 
 - Reconnect button that runs your shortcut to turn cellular data off and on, with an optional automatic mode
