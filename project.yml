@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "0.2.0"
+    CURRENT_PROJECT_VERSION: "2"
     ARCHS: arm64
     ENABLE_USER_SCRIPT_SANDBOXING: NO
 targets:
@@ -23,6 +23,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tung.vitri
         TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_OBJC_BRIDGING_HEADER: App/Bridging.h
         HEADER_SEARCH_PATHS: "$(SRCROOT)/Vendor/include $(SRCROOT)/Core"
         LIBRARY_SEARCH_PATHS: "$(SRCROOT)/Vendor/lib"

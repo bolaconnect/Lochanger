@@ -21,9 +21,9 @@ Nếu build lỗi, tải `build-log` và gửi lại file đó.
 
 1. Bật Wi-Fi, mở ViTri, cho phép Mạng cục bộ và Vị trí.
 2. Bấm "Ghép đôi trên máy này", rồi vào Cài đặt > Quyền riêng tư & Bảo mật > Chế độ nhà phát triển để ghép với ViTri.
-3. Quay lại app, cho phép thêm cấu hình VPN và chờ chấm xanh.
-4. Chạm vào bản đồ, bấm Bắt đầu. Dòng dưới trạng thái phải đổi thành "GIẢ LẬP".
+3. Quay lại app, cho phép thêm cấu hình VPN và chờ trạng thái "Sẵn sàng".
+4. Chạm vào bản đồ hoặc tìm địa điểm, rồi bấm "Đặt vị trí ở đây". Trạng thái phải đổi thành "Đang giả lập".
 
-Nếu chấm cam mãi, để app mở và thử tắt rồi bật dữ liệu di động. App thử lại ngay khi mạng đổi.
+Nếu app báo iOS đang chặn kết nối, bật chế độ máy bay vài giây rồi tắt. App tự nối lại.
 
 Pairing file cho quyền truy cập sâu vào iPhone. Đừng đưa file này lên GitHub.
