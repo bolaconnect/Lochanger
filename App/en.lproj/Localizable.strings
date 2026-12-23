@@ -187,3 +187,5 @@
 "cellular" = "cellular";
 "iOS is blocking the connection" = "iOS is blocking the connection";
 "none" = "none";
+"Update available" = "Update available";
+"Version %@ is available. Tap to download" = "Version %@ is available. Tap to download";

@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 struct SetupView: View {
     @ObservedObject var engine: Engine
     @ObservedObject var pairer: Pairer
+    @ObservedObject private var updates = Updates.shared
     @AppStorage("ownVPN") private var ownVPN = true
     @State private var importing = false
     @State private var importError: String?
@@ -12,6 +13,14 @@ struct SetupView: View {
     var body: some View {
         NavigationStack {
             List {
+                if let version = updates.available {
+                    Section {
+                        Link(destination: Updates.page) {
+                            Label(L("Version \(version) is available. Tap to download"), systemImage: "arrow.down.circle.fill")
+                                .font(.headline)
+                        }
+                    }
+                }
                 Section {
                     step(done: pairer.paired, busy: pairer.running, title: L("Pairing"),
                          detail: pairer.paired ? L("This iPhone trusts Lochanger") : L("You only do this once"))
@@ -46,7 +55,7 @@ struct SetupView: View {
                 }
                 Section {
                     Link(destination: URL(string: "https://github.com/bolaconnect/Emulater-GPS")!) {
-                        LabeledContent("Lochanger \(version)", value: "bolaconnect")
+                        LabeledContent("Lochanger \(Updates.current)", value: "bolaconnect")
                     }
                 }
             }
@@ -63,10 +72,6 @@ struct SetupView: View {
                 }
             }
         }
-    }
-
-    private var version: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
     }
 
     private var guide: some View {

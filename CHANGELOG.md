@@ -1,3 +1,7 @@
+## 0.5.1
+
+- Lochanger tells you when a new version is available
+
 ## 0.5.0
 
 - ViTri is now Lochanger, by bolaconnect. The bundle ID is `com.bolaconnect.lochanger`, so it installs as a new app and must be paired again

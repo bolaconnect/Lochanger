@@ -187,3 +187,5 @@
 "cellular" = "di động";
 "iOS is blocking the connection" = "iOS đang chặn kết nối";
 "none" = "không có";
+"Update available" = "Có bản mới";
+"Version %@ is available. Tap to download" = "Đã có bản %@. Bấm để tải";

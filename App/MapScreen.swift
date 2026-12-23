@@ -35,6 +35,7 @@ struct MapScreen: View {
     @ObservedObject private var store = PlaceStore.shared
     @ObservedObject private var mover = Mover.shared
     @ObservedObject private var automation = Automation.shared
+    @ObservedObject private var updates = Updates.shared
     @StateObject private var plan = RoutePlan()
     @AppStorage("travel") private var travel = Travel.motorbike
     @AppStorage("mapLook") private var look = MapLook.standard
@@ -60,6 +61,7 @@ struct MapScreen: View {
             }
             .onAppear {
                 verifier.start()
+                updates.check()
                 guard pairer.paired else {
                     panel = .setup
                     return
@@ -154,6 +156,9 @@ struct MapScreen: View {
                     Image(systemName: statusIcon).foregroundStyle(statusColor).frame(width: 20)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(statusText).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                        if updates.available != nil {
+                            Text(L("Update available")).font(.caption).foregroundStyle(Theme.fake)
+                        }
                         if let end = automation.stopAt {
                             Text(L("Stops at \(end.formatted(date: .omitted, time: .shortened))"))
                                 .font(.caption).foregroundStyle(.secondary)
