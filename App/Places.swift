@@ -111,6 +111,19 @@ final class PlaceStore: ObservableObject {
         return added
     }
 
+    /// Fills in the address of a saved place that was stored before its name was known.
+    func describe(_ place: Place, name: String, detail: String) {
+        for index in recents.indices where recents[index].id == place.id {
+            recents[index].name = name
+            recents[index].detail = detail
+        }
+        for index in favorites.indices where favorites[index].id == place.id && favorites[index].detail.isEmpty {
+            favorites[index].name = name
+            favorites[index].detail = detail
+        }
+        save()
+    }
+
     func used(_ place: Place) {
         recents.removeAll { $0.isSame(as: place) }
         recents.insert(place, at: 0)
@@ -140,18 +153,35 @@ final class PlaceStore: ObservableObject {
 enum Geo {
     private static let geocoder = CLGeocoder()
 
+    private static var request = 0
+
+    /// Looks up a name and address. Retries because the network often drops while reconnecting.
+    /// A newer lookup cancels an older one. Call from the main thread.
     static func describe(_ coordinate: CLLocationCoordinate2D, done: @escaping (String, String) -> Void) {
+        request += 1
         geocoder.cancelGeocode()
+        lookUp(coordinate, id: request, attempt: 1, done: done)
+    }
+
+    private static func lookUp(_ coordinate: CLLocationCoordinate2D, id: Int, attempt: Int,
+                               done: @escaping (String, String) -> Void) {
         let location = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
         geocoder.reverseGeocodeLocation(location, preferredLocale: .current) { marks, _ in
-            guard let mark = marks?.first else { return }
-            let name = mark.name ?? mark.locality ?? mark.country ?? ""
-            var parts: [String] = []
-            for part in [mark.subLocality, mark.locality, mark.administrativeArea, mark.country] {
-                if let part = part, part != name, !parts.contains(part) { parts.append(part) }
+            DispatchQueue.main.async {
+                guard id == request else { return }
+                guard let mark = marks?.first, let name = mark.name ?? mark.locality ?? mark.country else {
+                    guard attempt < 4 else { return }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2 * Double(attempt)) {
+                        if id == request { lookUp(coordinate, id: id, attempt: attempt + 1, done: done) }
+                    }
+                    return
+                }
+                var parts: [String] = []
+                for part in [mark.subLocality, mark.locality, mark.administrativeArea, mark.country] {
+                    if let part = part, part != name, !parts.contains(part) { parts.append(part) }
+                }
+                done(name, parts.joined(separator: ", "))
             }
-            guard !name.isEmpty else { return }
-            DispatchQueue.main.async { done(name, parts.joined(separator: ", ")) }
         }
     }
 

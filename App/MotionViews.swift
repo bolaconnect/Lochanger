@@ -37,7 +37,7 @@ struct RoutePanel: View {
                 }
                 Spacer(minLength: 0)
                 Button { plan.close() } label: {
-                    Image(systemName: "xmark").font(.title3).foregroundStyle(.secondary).frame(width: 48, height: 48)
+                    Image(systemName: "xmark").font(.title3).foregroundStyle(Theme.soft).frame(width: 48, height: 48)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -59,10 +59,10 @@ struct RoutePanel: View {
             if plan.loading {
                 HStack(spacing: 10) {
                     ProgressView()
-                    Text(L("Finding a route")).font(.subheadline).foregroundStyle(.secondary)
+                    Text(L("Finding a route")).font(.subheadline).foregroundStyle(Theme.soft)
                 }
             } else if let message = plan.message {
-                Text(message).font(.subheadline).foregroundStyle(.secondary)
+                Text(message).font(.subheadline).foregroundStyle(Theme.soft)
                 Button(L("Go in a straight line")) { plan.straight() }.buttonStyle(QuietButton())
             } else if let path = plan.path {
                 Text(L("\(MotionText.distance(path.length)), about \(MotionText.time(path.length, speed: speed))"))
@@ -99,7 +99,7 @@ struct MovePanel: View {
             if mover.mode == .route {
                 ProgressView(value: mover.progress).tint(Theme.fake)
                 Text(L("\(MotionText.distance(mover.remaining)) left, about \(MotionText.time(mover.remaining, speed: mover.speed))"))
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(Theme.soft)
                 SpeedSlider(speed: $mover.speed)
             } else {
                 HStack(spacing: 20) {
@@ -107,7 +107,7 @@ struct MovePanel: View {
                         Text("\(Int(mover.speed)) km/h").font(.title2.weight(.bold).monospacedDigit())
                         Slider(value: $mover.speed, in: 1...120, step: 1) { Text(L("Speed")) }
                         Text(L("Drag the joystick to move. Up follows the top of the map."))
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.footnote).foregroundStyle(Theme.soft)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Joystick(heading: heading)

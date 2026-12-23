@@ -37,6 +37,7 @@ struct MapScreen: View {
     @ObservedObject private var mover = Mover.shared
     @ObservedObject private var automation = Automation.shared
     @State private var statusOpen = true
+    @State private var showHint = false
     @ObservedObject private var updates = Updates.shared
     @ObservedObject private var reconnect = Reconnect.shared
     @StateObject private var plan = RoutePlan()
@@ -155,6 +156,8 @@ struct MapScreen: View {
                 }
             }
             .mapStyle(look.style)
+            // The system location dot and its accuracy circle take this colour.
+            .tint(Theme.real)
             .mapControls {}
             .onMapCameraChange { heading = $0.camera.heading }
             .onTapGesture(coordinateSpace: .global) { point in
@@ -292,7 +295,7 @@ struct MapScreen: View {
 
     private var bottom: some View {
         VStack(spacing: 10) {
-            if engine.blocked { cellularHint }
+            if showHint { cellularHint }
             VStack(alignment: .leading, spacing: 14) {
                 if mover.mode != .idle {
                     MovePanel(mover: mover, heading: heading, title: engine.active?.name ?? L("Moving"))
@@ -308,7 +311,7 @@ struct MapScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
-            .glass(RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .card(radius: 30)
         }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { bottomFrame = $0 }
         // An overlay keeps the buttons out of the map's safe area, so the map centre does not shift.
@@ -317,7 +320,16 @@ struct MapScreen: View {
         .padding(.horizontal, 12)
         .padding(.bottom, 6)
         .animation(.snappy(duration: 0.28), value: selected)
-        .animation(.snappy(duration: 0.28), value: engine.blocked)
+        .animation(.snappy(duration: 0.28), value: showHint)
+        // The shortcut needs a few seconds after launch, so show the hint only if it did not help.
+        .task(id: engine.blocked) {
+            guard engine.blocked else {
+                showHint = false
+                return
+            }
+            try? await Task.sleep(for: .seconds(8))
+            if !Task.isCancelled { showHint = true }
+        }
     }
 
     private var cellularHint: some View {
@@ -326,7 +338,7 @@ struct MapScreen: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(L("iOS is blocking the connection")).font(.subheadline.weight(.semibold))
                 Text(L("Turn Airplane Mode on for a few seconds, then off. Lochanger reconnects by itself."))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Theme.soft)
             }
             Spacer(minLength: 0)
             Button { reconnect.run() } label: {
@@ -338,7 +350,7 @@ struct MapScreen: View {
             .buttonStyle(.plain)
         }
         .padding(14)
-        .glass(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .card(radius: 22)
     }
 
     @ViewBuilder private var browse: some View {
@@ -348,7 +360,7 @@ struct MapScreen: View {
                 Text(L("Search or paste coordinates"))
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Theme.soft)
             .padding(.horizontal, 16)
             .frame(minHeight: 48)
             .background(Color.primary.opacity(0.07), in: Capsule())
@@ -356,7 +368,7 @@ struct MapScreen: View {
         }
         .buttonStyle(.plain)
         if quick.isEmpty {
-            Text(L("Or tap the map to choose a point.")).font(.footnote).foregroundStyle(.secondary)
+            Text(L("Or tap the map to choose a point.")).font(.footnote).foregroundStyle(Theme.soft)
         } else {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
@@ -389,9 +401,9 @@ struct MapScreen: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(place.name).font(.title3.weight(.bold)).fontWidth(.expanded).lineLimit(2)
                 if !place.detail.isEmpty {
-                    Text(place.detail).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                    Text(place.detail).font(.subheadline).foregroundStyle(Theme.soft).lineLimit(2)
                 }
-                Text(place.coordinateText).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                Text(place.coordinateText).font(.footnote.monospacedDigit()).foregroundStyle(Theme.soft)
                     .textSelection(.enabled)
                 if let real = verifier.real {
                     Text(L("\(Geo.distanceText(real, place.coordinate)) from your real location"))
@@ -409,7 +421,7 @@ struct MapScreen: View {
                 if isActive(place) { panel = .search } else { selected = nil }
             } label: {
                 Image(systemName: isActive(place) ? "magnifyingglass" : "xmark")
-                    .font(.title3).foregroundStyle(.secondary).frame(width: 48, height: 48)
+                    .font(.title3).foregroundStyle(Theme.soft).frame(width: 48, height: 48)
                     .contentShape(Rectangle())
             }
             .accessibilityLabel(isActive(place) ? L("Search for another place") : L("Clear selection"))
@@ -479,6 +491,7 @@ struct MapScreen: View {
                 current.detail = detail
                 engine.relabel(current)
             }
+            store.describe(place, name: name, detail: detail)
         }
     }
 

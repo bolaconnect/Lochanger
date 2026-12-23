@@ -1,3 +1,11 @@
+## 0.6.3
+
+- Text on the cards is easier to read over a dark map
+- The "iOS is blocking the connection" card no longer flashes while the shortcut reconnects
+- Places get their name even if the network drops during lookup, also in the recent list
+- Your real location is always blue
+- The connection is checked while no location is simulated
+
 ## 0.6.2
 
 - Fixed: the joystick covered the speed control. It now sits inside the card, next to the speed

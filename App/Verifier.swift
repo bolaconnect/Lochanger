@@ -13,7 +13,7 @@ final class Verifier: NSObject, ObservableObject, CLLocationManagerDelegate {
 
     func start() {
         manager.delegate = self
-        manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+        manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
         manager.requestWhenInUseAuthorization()
         manager.startUpdatingLocation()
     }

@@ -28,6 +28,7 @@ final class Engine: ObservableObject {
     // Used only by the connection thread.
     private var session: OpaquePointer?
     private var applied = false
+    private var idle = 0
     private var lastVPN = Date.distantPast
     private var lostAt: Date?
     private var warned = false
@@ -167,6 +168,16 @@ final class Engine: ObservableObject {
                     continue
                 }
                 log.add(L("Real GPS restored"))
+            }
+            // Nothing to send while idle, so check now and then that the link is still alive.
+            idle = goal == nil ? idle + 1 : 0
+            if idle >= 5 {
+                idle = 0
+                let result = withError { vt_clear_location(session, 8000, $0, $1) }
+                if result.0 != VT_OK {
+                    drop(L("Connection lost: \(result.1)"))
+                    continue
+                }
             }
             // Resend regularly to hold the location and notice a lost connection.
             pause(3)

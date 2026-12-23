@@ -239,3 +239,4 @@
 "How it works" = "Cách hoạt động";
 "Add the ready-made shortcut. It reconnects by itself each time you open Lochanger." = "Thêm phím tắt làm sẵn. Nó tự nối lại mỗi lần bạn mở Lochanger.";
 "Runs each time you open Lochanger. Keep the name %@ so the Reconnect button can find it too." = "Chạy mỗi lần bạn mở Lochanger. Giữ nguyên tên %@ để nút Nối lại cũng tìm được nó.";
+"Connection lost: %@" = "Mất kết nối: %@";

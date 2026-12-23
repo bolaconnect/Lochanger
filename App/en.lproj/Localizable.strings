@@ -239,3 +239,4 @@
 "How it works" = "How it works";
 "Add the ready-made shortcut. It reconnects by itself each time you open Lochanger." = "Add the ready-made shortcut. It reconnects by itself each time you open Lochanger.";
 "Runs each time you open Lochanger. Keep the name %@ so the Reconnect button can find it too." = "Runs each time you open Lochanger. Keep the name %@ so the Reconnect button can find it too.";
+"Connection lost: %@" = "Connection lost: %@";

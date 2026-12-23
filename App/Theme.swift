@@ -7,6 +7,8 @@ enum Theme {
     /// The familiar GPS dot blue. Only for real locations.
     static let real = dynamic(light: 0x0A6CFF, dark: 0x4C9BFF)
     static let wait = dynamic(light: 0xB86A00, dark: 0xFFB340)
+    /// Supporting text on glass. The system's secondary style is too faint over a dark map.
+    static let soft = Color.primary.opacity(0.78)
     /// Primary button fill, dark enough for white text in both appearances.
     static let action = dynamic(light: 0xC2186B, dark: 0xC9256F)
 
@@ -21,6 +23,12 @@ enum Theme {
 }
 
 extension View {
+    /// Glass with a backing, for cards that hold text.
+    func card(radius: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        return background(Color(UIColor.systemBackground).opacity(0.55), in: shape).glass(shape)
+    }
+
     /// Liquid Glass on iOS 26 or later, blurred material on older versions.
     @ViewBuilder func glass<S: Shape>(_ shape: S, interactive: Bool = false) -> some View {
         #if compiler(>=6.2)
@@ -51,9 +59,9 @@ struct QuietButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
-            .foregroundStyle(Theme.real)
+            .foregroundStyle(Color.primary)
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(Theme.real.opacity(configuration.isPressed ? 0.24 : 0.14), in: Capsule())
+            .background(Color.primary.opacity(configuration.isPressed ? 0.24 : 0.14), in: Capsule())
     }
 }
 
