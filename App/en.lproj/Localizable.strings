@@ -5,7 +5,7 @@
 "%lld min" = "%lld min";
 "1. Keep Wi-Fi on and open the Settings app." = "1. Keep Wi-Fi on and open the Settings app.";
 "2. Go to Privacy & Security, then Developer Mode." = "2. Go to Privacy & Security, then Developer Mode.";
-"3. Choose to pair with ViTri, then come back here." = "3. Choose to pair with ViTri, then come back here.";
+"3. Choose to pair with Lochanger, then come back here." = "3. Choose to pair with Lochanger, then come back here.";
 "Add schedule" = "Add schedule";
 "Add to favorites" = "Add to favorites";
 "Apple Maps found no route between these places." = "Apple Maps found no route between these places.";
@@ -15,7 +15,7 @@
 "Back up favorites (%lld)" = "Back up favorites (%lld)";
 "Background audio: %@" = "Background audio: %@";
 "Bicycle" = "Bicycle";
-"Bonjour is not working. Turn on Local Network for ViTri in Settings" = "Bonjour is not working. Turn on Local Network for ViTri in Settings";
+"Bonjour is not working. Turn on Local Network for Lochanger in Settings" = "Bonjour is not working. Turn on Local Network for Lochanger in Settings";
 "Cancel" = "Cancel";
 "Cancel pairing" = "Cancel pairing";
 "Cancel timer" = "Cancel timer";
@@ -94,7 +94,7 @@
 "Nothing yet. Connect to start logging." = "Nothing yet. Connect to start logging.";
 "On arrival" = "On arrival";
 "Open GPX file" = "Open GPX file";
-"Open ViTri and pair first." = "Open ViTri and pair first.";
+"Open Lochanger and pair first." = "Open Lochanger and pair first.";
 "Opens connection settings" = "Opens connection settings";
 "Or tap the map to choose a point." = "Or tap the map to choose a point.";
 "Other" = "Other";
@@ -104,7 +104,7 @@
 "Pairing" = "Pairing";
 "Pairing failed: %@" = "Pairing failed: %@";
 "Pairing: %@" = "Pairing: %@";
-"Pairing: waiting. Open Settings > Privacy & Security > Developer Mode > ViTri" = "Pairing: waiting. Open Settings > Privacy & Security > Developer Mode > ViTri";
+"Pairing: waiting. Open Settings > Privacy & Security > Developer Mode > Lochanger" = "Pairing: waiting. Open Settings > Privacy & Security > Developer Mode > Lochanger";
 "Pause" = "Pause";
 "Place" = "Place";
 "Place, address, coordinates, Google Maps link" = "Place, address, coordinates, Google Maps link";
@@ -126,7 +126,7 @@
 "Satellite with labels" = "Satellite with labels";
 "Save name" = "Save name";
 "Scheduled location change" = "Scheduled location change";
-"Schedules run only while ViTri is connected. If the app is closed, they are skipped." = "Schedules run only while ViTri is connected. If the app is closed, they are skipped.";
+"Schedules run only while Lochanger is connected. If the app is closed, they are skipped." = "Schedules run only while Lochanger is connected. If the app is closed, they are skipped.";
 "Search failed. Check your Internet connection and type again." = "Search failed. Check your Internet connection and type again.";
 "Search for another place" = "Search for another place";
 "Search or paste coordinates" = "Search or paste coordinates";
@@ -156,8 +156,8 @@
 "Tap the star on a place to save it here." = "Tap the star on a place to save it here.";
 "The disk image is mounted but the location channel will not open. Restart your iPhone and try again" = "The disk image is mounted but the location channel will not open. Restart your iPhone and try again";
 "This file has no route. Choose another GPX file." = "This file has no route. Choose another GPX file.";
-"This file is not a ViTri backup." = "This file is not a ViTri backup.";
-"This iPhone trusts ViTri" = "This iPhone trusts ViTri";
+"This file is not a Lochanger backup." = "This file is not a Lochanger backup.";
+"This iPhone trusts Lochanger" = "This iPhone trusts Lochanger";
 "This place is no longer in your favorites." = "This place is no longer in your favorites.";
 "Time's up" = "Time's up";
 "Timer" = "Timer";
@@ -166,11 +166,11 @@
 "Travel mode" = "Travel mode";
 "Tunnel failed: %@" = "Tunnel failed: %@";
 "Tunnel open" = "Tunnel open";
-"Turn Airplane Mode on for a few seconds, then off. ViTri reconnects by itself." = "Turn Airplane Mode on for a few seconds, then off. ViTri reconnects by itself.";
+"Turn Airplane Mode on for a few seconds, then off. Lochanger reconnects by itself." = "Turn Airplane Mode on for a few seconds, then off. Lochanger reconnects by itself.";
 "Turn back" = "Turn back";
 "Turn off joystick" = "Turn off joystick";
 "Turn this off if you want to use LocalDevVPN." = "Turn this off if you want to use LocalDevVPN.";
-"Use ViTri's built-in VPN" = "Use ViTri's built-in VPN";
+"Use Lochanger's built-in VPN" = "Use Lochanger's built-in VPN";
 "Use real GPS" = "Use real GPS";
 "VPN/other" = "VPN/other";
 "VPN: TunnelProv is missing from the app. The signing tool may have removed the extension" = "VPN: TunnelProv is missing from the app. The signing tool may have removed the extension";
@@ -178,12 +178,12 @@
 "VPN: could not save. The certificate may lack the Network Extension entitlement: %@" = "VPN: could not save. The certificate may lack the Network Extension entitlement: %@";
 "VPN: could not start: %@" = "VPN: could not start: %@";
 "VPN: starting" = "VPN: starting";
-"ViTri (on device)" = "ViTri (on device)";
+"Lochanger (on device)" = "Lochanger (on device)";
 "Walk" = "Walk";
 "Will stop at %@" = "Will stop at %@";
 "Work" = "Work";
 "You only do this once" = "You only do this once";
-"Your iPhone may be reporting your real location. Open ViTri to reconnect." = "Your iPhone may be reporting your real location. Open ViTri to reconnect.";
+"Your iPhone may be reporting your real location. Open Lochanger to reconnect." = "Your iPhone may be reporting your real location. Open Lochanger to reconnect.";
 "cellular" = "cellular";
 "iOS is blocking the connection" = "iOS is blocking the connection";
 "none" = "none";

@@ -1,6 +1,8 @@
-## 0.4.0
+## 0.5.0
 
-- English and Vietnamese. ViTri follows your iPhone's language, or pick one in Settings > Apps > ViTri > Language
+- ViTri is now Lochanger, by bolaconnect. The bundle ID is `com.bolaconnect.lochanger`, so it installs as a new app and must be paired again
+- Fixed: the star and close buttons passed taps to the map and dropped a new pin
+- English and Vietnamese. Lochanger follows your iPhone's language, or pick one in Settings > Apps > Lochanger > Language
 - New app icon with light, dark and tinted versions
 - Source code, comments and documentation are now in English
 

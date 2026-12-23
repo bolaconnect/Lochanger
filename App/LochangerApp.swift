@@ -19,7 +19,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 }
 
 @main
-struct ViTriApp: App {
+struct LochangerApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     init() { vt_init() }

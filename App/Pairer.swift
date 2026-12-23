@@ -31,7 +31,7 @@ final class Pairer: ObservableObject {
         var port: UInt16 = 0
         var created: OpaquePointer?
         let result = withError { err, len -> Int32 in
-            created = vt_pair_prepare("ViTri", &serviceID, capacity, &port, err, len)
+            created = vt_pair_prepare("Lochanger", &serviceID, capacity, &port, err, len)
             return created == nil ? VT_ERR : VT_OK
         }
         guard result.0 == VT_OK, let handle = created else {
@@ -48,7 +48,7 @@ final class Pairer: ObservableObject {
         net.setTXTRecord(NetService.data(fromTXTRecord: Pairer.txt(handle)))
         net.publish()
         service = net
-        AppLog.shared.add(L("Pairing: waiting. Open Settings > Privacy & Security > Developer Mode > ViTri"))
+        AppLog.shared.add(L("Pairing: waiting. Open Settings > Privacy & Security > Developer Mode > Lochanger"))
 
         let box = Unmanaged.passRetained(PinBox { code in
             DispatchQueue.main.async { self.pin = code }

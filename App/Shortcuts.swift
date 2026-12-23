@@ -34,7 +34,7 @@ enum ShortcutError: Error, CustomLocalizedStringResourceConvertible {
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
-        case .notPaired: return "Open ViTri and pair first."
+        case .notPaired: return "Open Lochanger and pair first."
         case .missing: return "This place is no longer in your favorites."
         }
     }
@@ -68,7 +68,7 @@ struct RealLocationIntent: AppIntent {
     }
 }
 
-struct ViTriShortcuts: AppShortcutsProvider {
+struct LochangerShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: SetPlaceIntent(), phrases: ["Set location with \(.applicationName)"],
                     shortTitle: "Set location", systemImageName: "mappin.and.ellipse")

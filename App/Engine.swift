@@ -45,7 +45,7 @@ final class Engine: ObservableObject {
             self?.log.add(L("Network: \(kinds) [\(names)]"))
             self?.poke()
         }
-        monitor.start(queue: DispatchQueue(label: "vitri.path"))
+        monitor.start(queue: DispatchQueue(label: "lochanger.path"))
     }
 
     // MARK: Called from the UI
@@ -64,7 +64,7 @@ final class Engine: ObservableObject {
         KeepAlive.shared.begin()
         PortFinder.shared.restart()
         let thread = Thread { [self] in loop() }
-        thread.name = "vitri.engine"
+        thread.name = "lochanger.engine"
         thread.start()
     }
 
@@ -277,7 +277,7 @@ final class Engine: ObservableObject {
         if session != nil { vt_session_release(session) }
         session = vt_session_create()
         let result = withError {
-            vt_open_tunnel(session, Files.pairing.path, "ViTri", LocalVPN.targetIP, port, 20000, $0, $1)
+            vt_open_tunnel(session, Files.pairing.path, "Lochanger", LocalVPN.targetIP, port, 20000, $0, $1)
         }
         if result.0 != VT_OK {
             drop(L("Tunnel failed: \(result.1)"))

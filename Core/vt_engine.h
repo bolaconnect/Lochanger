@@ -1,4 +1,4 @@
-// ViTri's connection core. Wraps the idevice library (MIT) in functions with time limits.
+// Lochanger's connection core. Wraps the idevice library (MIT) in functions with time limits.
 #ifndef VT_ENGINE_H
 #define VT_ENGINE_H
 #include <stddef.h>

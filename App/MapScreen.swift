@@ -41,11 +41,16 @@ struct MapScreen: View {
     @State private var camera: MapCameraPosition = .userLocation(fallback: .automatic)
     @State private var selected: Place?
     @State private var heading = 0.0
+    /// Areas covered by controls, in global coordinates. Taps there never reach the map.
+    @State private var topFrame = CGRect.zero
+    @State private var bottomFrame = CGRect.zero
     @State private var panel: Panel?
 
     var body: some View {
         map
-            .safeAreaInset(edge: .bottom, spacing: 0) { bottom }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                bottom.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { bottomFrame = $0 }
+            }
             .overlay(alignment: .top) { top }
             .sheet(item: $panel) { sheet($0) }
             .sensoryFeedback(.success, trigger: engine.phase == .connected) { _, now in now }
@@ -125,8 +130,9 @@ struct MapScreen: View {
             .mapStyle(look.style)
             .mapControls {}
             .onMapCameraChange { heading = $0.camera.heading }
-            .onTapGesture { point in
-                guard let coordinate = proxy.convert(point, from: .local) else { return }
+            .onTapGesture(coordinateSpace: .global) { point in
+                guard !topFrame.contains(point), !bottomFrame.contains(point),
+                      let coordinate = proxy.convert(point, from: .global) else { return }
                 guard mover.mode == .idle else { return }
                 let place = Place(name: L("Selected point"), detail: "", latitude: coordinate.latitude,
                                   longitude: coordinate.longitude)
@@ -187,6 +193,7 @@ struct MapScreen: View {
             }
             .buttonStyle(.plain)
             .glass(Capsule(), interactive: true)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { topFrame = $0 }
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
@@ -245,6 +252,7 @@ struct MapScreen: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
             .glass(RoundedRectangle(cornerRadius: 30, style: .continuous))
         }
         .padding(.horizontal, 12)
@@ -258,7 +266,7 @@ struct MapScreen: View {
             Image(systemName: "airplane").font(.title3).foregroundStyle(Theme.wait)
             VStack(alignment: .leading, spacing: 2) {
                 Text(L("iOS is blocking the connection")).font(.subheadline.weight(.semibold))
-                Text(L("Turn Airplane Mode on for a few seconds, then off. ViTri reconnects by itself."))
+                Text(L("Turn Airplane Mode on for a few seconds, then off. Lochanger reconnects by itself."))
                     .font(.footnote).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
@@ -326,14 +334,16 @@ struct MapScreen: View {
             Spacer(minLength: 0)
             Button { store.toggleFavorite(place) } label: {
                 Image(systemName: store.isFavorite(place) ? "star.fill" : "star")
-                    .font(.title3).foregroundStyle(Theme.fake).frame(width: 44, height: 44)
+                    .font(.title3).foregroundStyle(Theme.fake).frame(width: 48, height: 48)
+                    .contentShape(Rectangle())
             }
             .accessibilityLabel(store.isFavorite(place) ? L("Remove from favorites") : L("Add to favorites"))
             Button {
                 if isActive(place) { panel = .search } else { selected = nil }
             } label: {
                 Image(systemName: isActive(place) ? "magnifyingglass" : "xmark")
-                    .font(.title3).foregroundStyle(.secondary).frame(width: 44, height: 44)
+                    .font(.title3).foregroundStyle(.secondary).frame(width: 48, height: 48)
+                    .contentShape(Rectangle())
             }
             .accessibilityLabel(isActive(place) ? L("Search for another place") : L("Clear selection"))
         }

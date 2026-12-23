@@ -326,7 +326,7 @@ enum GPX {
 
     static func write(_ path: Path) -> Data {
         var text = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-        text += "<gpx version=\"1.1\" creator=\"ViTri\" xmlns=\"http://www.topografix.com/GPX/1/1\"><trk><name>ViTri</name><trkseg>\n"
+        text += "<gpx version=\"1.1\" creator=\"Lochanger\" xmlns=\"http://www.topografix.com/GPX/1/1\"><trk><name>Lochanger</name><trkseg>\n"
         for point in path.points {
             text += "<trkpt lat=\"\(point.latitude)\" lon=\"\(point.longitude)\"/>\n"
         }

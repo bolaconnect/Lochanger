@@ -37,7 +37,8 @@ struct RoutePanel: View {
                 }
                 Spacer(minLength: 0)
                 Button { plan.close() } label: {
-                    Image(systemName: "xmark").font(.title3).foregroundStyle(.secondary).frame(width: 44, height: 44)
+                    Image(systemName: "xmark").font(.title3).foregroundStyle(.secondary).frame(width: 48, height: 48)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L("Close route"))

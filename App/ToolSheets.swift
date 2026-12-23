@@ -48,7 +48,7 @@ struct TimerSheet: View {
                 } header: {
                     Text(L("Daily schedule"))
                 } footer: {
-                    Text(L("Schedules run only while ViTri is connected. If the app is closed, they are skipped."))
+                    Text(L("Schedules run only while Lochanger is connected. If the app is closed, they are skipped."))
                 }
             }
             .navigationTitle(L("Timer"))
@@ -76,12 +76,12 @@ struct DataSheet: View {
                         wantsRoute = true
                         importing = true
                     }
-                    if let path = path, path.points.count > 1, let file = write(GPX.write(path), "ViTri.gpx") {
+                    if let path = path, path.points.count > 1, let file = write(GPX.write(path), "Lochanger.gpx") {
                         ShareLink(L("Export current route"), item: file)
                     }
                 }
                 Section(L("Favorites")) {
-                    if !store.favorites.isEmpty, let data = store.backup(), let file = write(data, "ViTri-favorites.json") {
+                    if !store.favorites.isEmpty, let data = store.backup(), let file = write(data, "Lochanger-favorites.json") {
                         ShareLink(L("Back up favorites (\(store.favorites.count))"), item: file)
                     }
                     Button(L("Restore from backup")) {
@@ -117,7 +117,7 @@ struct DataSheet: View {
                 message = L("Favorites added: \(added)")
             }
         } catch {
-            message = wantsRoute ? L("Could not open this file.") : L("This file is not a ViTri backup.")
+            message = wantsRoute ? L("Could not open this file.") : L("This file is not a Lochanger backup.")
         }
     }
 

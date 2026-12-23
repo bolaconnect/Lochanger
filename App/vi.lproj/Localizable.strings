@@ -5,7 +5,7 @@
 "%lld min" = "%lld phút";
 "1. Keep Wi-Fi on and open the Settings app." = "1. Giữ Wi-Fi bật và mở app Cài đặt.";
 "2. Go to Privacy & Security, then Developer Mode." = "2. Vào Quyền riêng tư & Bảo mật, rồi Chế độ nhà phát triển.";
-"3. Choose to pair with ViTri, then come back here." = "3. Chọn ghép đôi với ViTri rồi quay lại đây.";
+"3. Choose to pair with Lochanger, then come back here." = "3. Chọn ghép đôi với Lochanger rồi quay lại đây.";
 "Add schedule" = "Thêm lịch";
 "Add to favorites" = "Lưu vào yêu thích";
 "Apple Maps found no route between these places." = "Apple Maps không tìm được đường giữa hai nơi này.";
@@ -15,7 +15,7 @@
 "Back up favorites (%lld)" = "Sao lưu %lld địa điểm";
 "Background audio: %@" = "Chạy nền: %@";
 "Bicycle" = "Xe đạp";
-"Bonjour is not working. Turn on Local Network for ViTri in Settings" = "Bonjour không chạy được, hãy bật quyền Mạng cục bộ cho ViTri trong Cài đặt";
+"Bonjour is not working. Turn on Local Network for Lochanger in Settings" = "Bonjour không chạy được, hãy bật quyền Mạng cục bộ cho Lochanger trong Cài đặt";
 "Cancel" = "Hủy";
 "Cancel pairing" = "Hủy ghép đôi";
 "Cancel timer" = "Bỏ hẹn";
@@ -94,7 +94,7 @@
 "Nothing yet. Connect to start logging." = "Chưa có gì. Bấm Kết nối để bắt đầu ghi.";
 "On arrival" = "Khi tới nơi";
 "Open GPX file" = "Mở file GPX";
-"Open ViTri and pair first." = "Mở ViTri và ghép đôi trước.";
+"Open Lochanger and pair first." = "Mở Lochanger và ghép đôi trước.";
 "Opens connection settings" = "Mở phần kết nối";
 "Or tap the map to choose a point." = "Hoặc chạm vào bản đồ để chọn điểm.";
 "Other" = "Khác";
@@ -104,7 +104,7 @@
 "Pairing" = "Ghép đôi";
 "Pairing failed: %@" = "Ghép đôi lỗi: %@";
 "Pairing: %@" = "Ghép đôi: %@";
-"Pairing: waiting. Open Settings > Privacy & Security > Developer Mode > ViTri" = "Ghép đôi: đang chờ. Mở Cài đặt > Quyền riêng tư & Bảo mật > Chế độ nhà phát triển > ViTri";
+"Pairing: waiting. Open Settings > Privacy & Security > Developer Mode > Lochanger" = "Ghép đôi: đang chờ. Mở Cài đặt > Quyền riêng tư & Bảo mật > Chế độ nhà phát triển > Lochanger";
 "Pause" = "Tạm dừng";
 "Place" = "Địa điểm";
 "Place, address, coordinates, Google Maps link" = "Tên nơi, địa chỉ, tọa độ, link Google Maps";
@@ -126,7 +126,7 @@
 "Satellite with labels" = "Vệ tinh có tên đường";
 "Save name" = "Lưu tên";
 "Scheduled location change" = "Đổi vị trí theo lịch";
-"Schedules run only while ViTri is connected. If the app is closed, they are skipped." = "Lịch chỉ chạy khi ViTri đang kết nối. Nếu app đã bị tắt, lịch sẽ bỏ qua.";
+"Schedules run only while Lochanger is connected. If the app is closed, they are skipped." = "Lịch chỉ chạy khi Lochanger đang kết nối. Nếu app đã bị tắt, lịch sẽ bỏ qua.";
 "Search failed. Check your Internet connection and type again." = "Chưa tìm được. Kiểm tra kết nối Internet rồi gõ lại.";
 "Search for another place" = "Tìm nơi khác";
 "Search or paste coordinates" = "Tìm địa điểm hoặc dán tọa độ";
@@ -156,8 +156,8 @@
 "Tap the star on a place to save it here." = "Bấm ngôi sao ở một địa điểm để lưu vào đây.";
 "The disk image is mounted but the location channel will not open. Restart your iPhone and try again" = "DDI đã có nhưng kênh vị trí không mở. Hãy khởi động lại iPhone rồi thử lại";
 "This file has no route. Choose another GPX file." = "File này không có tuyến đường nào. Chọn file GPX khác.";
-"This file is not a ViTri backup." = "File này không phải bản sao lưu của ViTri.";
-"This iPhone trusts ViTri" = "iPhone đã tin cậy ViTri";
+"This file is not a Lochanger backup." = "File này không phải bản sao lưu của Lochanger.";
+"This iPhone trusts Lochanger" = "iPhone đã tin cậy Lochanger";
 "This place is no longer in your favorites." = "Địa điểm này không còn trong yêu thích.";
 "Time's up" = "Hết giờ";
 "Timer" = "Hẹn giờ";
@@ -166,11 +166,11 @@
 "Travel mode" = "Cách đi";
 "Tunnel failed: %@" = "Tunnel lỗi: %@";
 "Tunnel open" = "Tunnel đã mở";
-"Turn Airplane Mode on for a few seconds, then off. ViTri reconnects by itself." = "Bật chế độ máy bay vài giây rồi tắt. ViTri tự nối lại.";
+"Turn Airplane Mode on for a few seconds, then off. Lochanger reconnects by itself." = "Bật chế độ máy bay vài giây rồi tắt. Lochanger tự nối lại.";
 "Turn back" = "Quay đầu";
 "Turn off joystick" = "Tắt cần điều khiển";
 "Turn this off if you want to use LocalDevVPN." = "Tắt VPN này nếu bạn muốn dùng LocalDevVPN.";
-"Use ViTri's built-in VPN" = "Dùng VPN có sẵn trong ViTri";
+"Use Lochanger's built-in VPN" = "Dùng VPN có sẵn trong Lochanger";
 "Use real GPS" = "Về GPS thật";
 "VPN/other" = "VPN/khác";
 "VPN: TunnelProv is missing from the app. The signing tool may have removed the extension" = "VPN: không thấy TunnelProv trong app, có thể ESign đã gỡ extension";
@@ -178,12 +178,12 @@
 "VPN: could not save. The certificate may lack the Network Extension entitlement: %@" = "VPN: không lưu được, chứng chỉ có thể thiếu quyền Network Extension: %@";
 "VPN: could not start: %@" = "VPN: không bật được: %@";
 "VPN: starting" = "VPN: đang bật";
-"ViTri (on device)" = "ViTri (nội bộ)";
+"Lochanger (on device)" = "Lochanger (nội bộ)";
 "Walk" = "Đi bộ";
 "Will stop at %@" = "Sẽ dừng lúc %@";
 "Work" = "Công việc";
 "You only do this once" = "Chỉ cần làm một lần";
-"Your iPhone may be reporting your real location. Open ViTri to reconnect." = "iPhone có thể đang báo vị trí thật. Mở ViTri để nối lại.";
+"Your iPhone may be reporting your real location. Open Lochanger to reconnect." = "iPhone có thể đang báo vị trí thật. Mở Lochanger để nối lại.";
 "cellular" = "di động";
 "iOS is blocking the connection" = "iOS đang chặn kết nối";
 "none" = "không có";

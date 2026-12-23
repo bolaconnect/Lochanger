@@ -1,4 +1,4 @@
-ViTri uses the idevice library: https://github.com/jkcoxson/idevice
+Lochanger uses the idevice library: https://github.com/jkcoxson/idevice
 
 Copyright 2026 Jackson Coxson
 

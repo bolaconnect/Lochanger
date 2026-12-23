@@ -4,7 +4,7 @@ import NetworkExtension
 /// Swaps the source and destination of IPv4 packets and hands them back to the iPhone.
 /// This lets the app reach services on the same device through 10.7.0.1.
 class PacketTunnelProvider: NEPacketTunnelProvider {
-    private let queue = DispatchQueue(label: "vitri.watchdog")
+    private let queue = DispatchQueue(label: "lochanger.watchdog")
     private var lastBeat = Date()
     private var watchdog: DispatchSourceTimer?
 

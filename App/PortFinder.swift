@@ -31,7 +31,7 @@ final class PortFinder: NSObject, NetServiceBrowserDelegate, NetServiceDelegate 
 
     func netServiceBrowser(_ browser: NetServiceBrowser, didNotSearch errorDict: [String: NSNumber]) {
         running = false
-        AppLog.shared.add(L("Bonjour is not working. Turn on Local Network for ViTri in Settings"))
+        AppLog.shared.add(L("Bonjour is not working. Turn on Local Network for Lochanger in Settings"))
     }
 
     func netServiceDidResolveAddress(_ sender: NetService) {

@@ -58,7 +58,7 @@ enum Files {
         defer { try? FileManager.default.removeItem(at: temp) }
         let result = withError { vt_pairing_file_valid(temp.path, $0, $1) }
         guard result.0 == VT_OK else {
-            throw NSError(domain: "ViTri", code: 1, userInfo: [
+            throw NSError(domain: "Lochanger", code: 1, userInfo: [
                 NSLocalizedDescriptionKey: L("Not an RPPairing pairing file: \(result.1)"),
             ])
         }
@@ -135,7 +135,7 @@ final class LocalVPN {
         }
     }
 
-    /// Stops ViTri's VPN. Other apps' VPNs are not affected.
+    /// Stops Lochanger's VPN. Other apps' VPNs are not affected.
     func stop() {
         beat?.invalidate()
         beat = nil
@@ -177,9 +177,9 @@ final class LocalVPN {
             }
             let proto = NETunnelProviderProtocol()
             proto.providerBundleIdentifier = id
-            proto.serverAddress = L("ViTri (on device)")
+            proto.serverAddress = L("Lochanger (on device)")
             manager.protocolConfiguration = proto
-            manager.localizedDescription = "ViTri"
+            manager.localizedDescription = "Lochanger"
             manager.isEnabled = true
             manager.saveToPreferences { error in
                 if let error = error {
@@ -283,7 +283,7 @@ enum Notifier {
 
     static func lost() {
         send(id: "lost", title: L("Simulation connection lost"),
-             body: L("Your iPhone may be reporting your real location. Open ViTri to reconnect."))
+             body: L("Your iPhone may be reporting your real location. Open Lochanger to reconnect."))
     }
 
     static func clearLost() {

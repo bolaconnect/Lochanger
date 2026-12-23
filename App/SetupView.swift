@@ -14,7 +14,7 @@ struct SetupView: View {
             List {
                 Section {
                     step(done: pairer.paired, busy: pairer.running, title: L("Pairing"),
-                         detail: pairer.paired ? L("This iPhone trusts ViTri") : L("You only do this once"))
+                         detail: pairer.paired ? L("This iPhone trusts Lochanger") : L("You only do this once"))
                     if pairer.running {
                         guide
                         Button(L("Cancel pairing"), role: .destructive) { pairer.cancel() }
@@ -36,13 +36,18 @@ struct SetupView: View {
                         Button(L("Disconnect"), role: .destructive) { engine.disconnect() }
                     }
                 } footer: {
-                    if engine.blocked { Text(L("Turn Airplane Mode on for a few seconds, then off. ViTri reconnects by itself.")) }
+                    if engine.blocked { Text(L("Turn Airplane Mode on for a few seconds, then off. Lochanger reconnects by itself.")) }
                 }
                 Section {
-                    Toggle(L("Use ViTri's built-in VPN"), isOn: $ownVPN)
+                    Toggle(L("Use Lochanger's built-in VPN"), isOn: $ownVPN)
                     NavigationLink(L("Connection log")) { LogView() }
                 } footer: {
                     Text(L("Turn this off if you want to use LocalDevVPN."))
+                }
+                Section {
+                    Link(destination: URL(string: "https://github.com/bolaconnect/Emulater-GPS")!) {
+                        LabeledContent("Lochanger \(version)", value: "bolaconnect")
+                    }
                 }
             }
             .navigationTitle(L("Connection"))
@@ -60,11 +65,15 @@ struct SetupView: View {
         }
     }
 
+    private var version: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+    }
+
     private var guide: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L("1. Keep Wi-Fi on and open the Settings app."))
             Text(L("2. Go to Privacy & Security, then Developer Mode."))
-            Text(L("3. Choose to pair with ViTri, then come back here."))
+            Text(L("3. Choose to pair with Lochanger, then come back here."))
             if let pin = pairer.pin { Text(L("If asked for a code: \(pin)")).font(.headline.monospacedDigit()) }
         }
         .font(.subheadline)

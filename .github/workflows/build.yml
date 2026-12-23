@@ -55,26 +55,26 @@ jobs:
           brew install xcodegen
           xcodegen generate
           xcodebuild -version
-          xcodebuild -project ViTri.xcodeproj -scheme ViTri -configuration Release \
+          xcodebuild -project Lochanger.xcodeproj -scheme Lochanger -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee build.log | grep -E 'error:|warning: unre|BUILD|ld:|Undefined' || true
-          test -d build/Build/Products/Release-iphoneos/ViTri.app/PlugIns/TunnelProv.appex
+          test -d build/Build/Products/Release-iphoneos/Lochanger.app/PlugIns/TunnelProv.appex
 
       - name: Package IPA
         run: |
           set -euo pipefail
           mkdir Payload
-          cp -R build/Build/Products/Release-iphoneos/ViTri.app Payload/
+          cp -R build/Build/Products/Release-iphoneos/Lochanger.app Payload/
           # Ad-hoc sign so signing tools can read the entitlements. They sign it again later.
-          codesign -f -s - --entitlements Tunnel/Tunnel.entitlements Payload/ViTri.app/PlugIns/TunnelProv.appex
-          codesign -f -s - --entitlements App/ViTri.entitlements Payload/ViTri.app
-          zip -qry ViTri.ipa Payload
-          ls -lh ViTri.ipa
+          codesign -f -s - --entitlements Tunnel/Tunnel.entitlements Payload/Lochanger.app/PlugIns/TunnelProv.appex
+          codesign -f -s - --entitlements App/Lochanger.entitlements Payload/Lochanger.app
+          zip -qry Lochanger.ipa Payload
+          ls -lh Lochanger.ipa
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ViTri-ipa
-          path: ViTri.ipa
+          name: Lochanger-ipa
+          path: Lochanger.ipa
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v4
@@ -99,4 +99,4 @@ jobs:
           fi
           awk -v v="## $V" '$0==v{on=1;next} /^## /{on=0} on' CHANGELOG.md > notes.md
           printf '\nThe IPA is unsigned. Sign it with ESign or a similar tool and keep the TunnelProv extension.\n' >> notes.md
-          gh release create "v$V" ViTri.ipa --target "$GITHUB_SHA" --title "ViTri $V" --notes-file notes.md
+          gh release create "v$V" Lochanger.ipa --target "$GITHUB_SHA" --title "Lochanger $V" --notes-file notes.md
